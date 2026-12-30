@@ -2,7 +2,7 @@ plugins {
     id "com.android.application"
 }
 
-def webRoot = file("../")
+def webRoot = rootProject.projectDir.parentFile
 def generatedAssets = file("$buildDir/generated/web-assets")
 
 android {
