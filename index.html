@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Enabled Healthcare Management & Pharmacy Inventory System</title>
+  <meta name="description" content="MediPulse AI healthcare management and pharmacy inventory prototype for patient reception, prescriptions, dispensing, and stock analytics.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0F2137">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            mednavy: '#0F2137',
+            medblue: '#0E7490',
+            accentcyan: '#0284C7',
+            medteal: '#0D9488',
+            medgreen: '#10B981',
+            medslate: '#F8FAFC',
+            cardborder: '#E2E8F0'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- QRCode.js for generating authentic patient QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .pulse-badge {
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @media (max-width: 640px) {
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .nav-tab {
+        min-height: 44px;
+        flex-shrink: 0;
+      }
+      .overflow-x-auto > table {
+        min-width: 36rem;
+      }
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      #toastNotification {
+        left: 1rem;
+        right: 1rem;
+        width: auto;
+        max-width: none;
+      }
+      #aiNoteModal,
+      #phoneModal {
+        align-items: flex-start;
+        overflow-y: auto;
+      }
+      #aiNoteModal > div,
+      #phoneModal > div {
+        max-height: calc(100vh - 2rem);
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+        margin-block: auto;
+      }
+    }
+    @media (max-width: 480px) {
+      .edition-badge {
+        display: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-[#0F2137] text-white sticky top-0 z-50 border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        
+        <!-- Logo & Branding -->
+        <div class="flex items-center space-x-3 cursor-pointer min-w-0" onclick="switchTab('doctor')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-500 flex items-center justify-center font-bold text-white shadow-lg shadow-teal-500/20 text-lg">
+            <i class="fa-solid fa-staff-snake"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm sm:text-base tracking-tight text-white">MediPulse AI</span>
+              <span class="edition-badge px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[10px] font-bold border border-teal-500/30">HACKATHON EDITION</span>
+            </div>
+            <p class="text-[11px] text-cyan-300 hidden sm:block">Healthcare Management & Pharmacy Inventory System</p>
+          </div>
+        </div>
+
+        <!-- Live Global Metric Counters (Slide 7 Feature) -->
+        <div class="hidden lg:flex items-center space-x-4 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
+          <div class="flex items-center gap-2 pr-3 border-r border-slate-800">
+            <i class="fa-solid fa-users text-cyan-400"></i>
+            <div>
+              <span class="text-[10px] text-slate-400 block leading-tight">Today's Patients</span>
+              <span id="headerPatientCount" class="font-bold text-white font-mono">38</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pr-3 border-r border-slate-800">
+            <i class="fa-solid fa-prescription text-teal-400"></i>
+            <div>
+              <span class="text-[10px] text-slate-400 block leading-tight">Today's Rx</span>
+              <span id="headerRxCount" class="font-bold text-white font-mono">38</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bell text-amber-400"></i>
+            <div>
+              <span class="text-[10px] text-slate-400 block leading-tight">Pending Dispensary</span>
+              <span id="headerPendingCount" class="font-bold text-amber-400 font-mono">2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions & Links -->
+        <div class="flex items-center space-x-2">
+          <!-- Smartphone Notification Toggle -->
+          <button onclick="togglePhoneModal()" title="View Patient Smartphone Notifications" class="relative px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-mobile-screen text-teal-400"></i>
+            <span class="hidden sm:inline">Patient Phone</span>
+            <span id="notifBadge" class="w-2 h-2 rounded-full bg-emerald-400 pulse-badge"></span>
+          </button>
+
+          <!-- 16-Slide Deck Link -->
+          <a href="slides.html" target="_blank" title="Open Presentation Deck" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-teal-700/30 transition">
+            <i class="fa-solid fa-desktop"></i>
+            <span class="hidden sm:inline">16-Slide Deck</span>
+          </a>
+
+          <!-- Reset Demo Data -->
+          <button onclick="resetDemoData()" title="Reset to initial state" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 border border-slate-700 text-xs transition">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 border-t border-slate-800/80 custom-scrollbar text-xs font-semibold">
+        <button onclick="switchTab('overview')" id="tab-overview" class="nav-tab px-3 py-2 rounded-lg transition flex items-center gap-2 bg-teal-600 text-white shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-gauge-high"></i> Command Center
+        </button>
+        <button onclick="switchTab('doctor')" id="tab-doctor" class="nav-tab px-3 py-2 rounded-lg transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+          <i class="fa-solid fa-user-doctor"></i> Doctor Station
+        </button>
+        <button onclick="switchTab('pharmacy')" id="tab-pharmacy" class="nav-tab px-3 py-2 rounded-lg transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+          <i class="fa-solid fa-prescription-bottle-medical"></i> Pharmacist Dispensary
+          <span id="pharmacyQueueCountBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-[10px] text-slate-900 font-bold">2</span>
+        </button>
+        <button onclick="switchTab('inventory')" id="tab-inventory" class="nav-tab px-3 py-2 rounded-lg transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+          <i class="fa-solid fa-boxes-stacked"></i> Live Inventory & Analytics
+        </button>
+        <button onclick="switchTab('ocr')" id="tab-ocr" class="nav-tab px-3 py-2 rounded-lg transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+          <i class="fa-solid fa-file-invoice"></i> Stock paper/invoice OCR Ingestion
+          <span class="px-1.5 py-0.2 rounded bg-cyan-500/30 text-cyan-300 text-[9px] uppercase font-bold">AI</span>
+        </button>
+        <button onclick="switchTab('patient-id')" id="tab-patient-id" class="nav-tab px-3 py-2 rounded-lg transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+          <i class="fa-solid fa-id-card"></i> 6-Digit ID & NFC Tap
+        </button>
+        <button onclick="switchTab('architecture')" id="tab-architecture" class="nav-tab px-3 py-2 rounded-lg transition flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+          <i class="fa-solid fa-network-wired"></i> Architecture & AI Models
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notification Banner / Toast Container -->
+  <div id="toastNotification" class="fixed top-20 right-4 z-50 transform transition-all duration-300 translate-x-96 opacity-0 pointer-events-none max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl p-4 flex items-start space-x-3">
+    <div id="toastIcon" class="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center text-sm flex-shrink-0">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <div class="flex-1">
+      <h5 id="toastTitle" class="text-xs font-bold text-slate-900">Notification</h5>
+      <p id="toastMessage" class="text-[11px] text-slate-600 mt-0.5">System message</p>
+    </div>
+    <button onclick="hideToast()" class="text-slate-400 hover:text-slate-600 text-xs">&times;</button>
+  </div>
+
+  <!-- Main Workstation View Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-6">
+
+    <!-- ========================================================================= -->
+    <!-- TAB 0: HOSPITAL COMMAND CENTER / OVERVIEW -->
+    <!-- ========================================================================= -->
+    <section id="view-overview" class="tab-content space-y-6">
+      
+      <!-- Executive Hero Banner -->
+      <div class="bg-gradient-to-r from-[#0F2137] via-slate-900 to-teal-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-teal-500/30 relative overflow-hidden">
+        <div class="absolute -right-16 -bottom-16 w-80 h-80 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-3xl">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold border border-teal-500/40">
+                <i class="fa-solid fa-hospital mr-1"></i> INTEGRATED HEALTHCARE & PHARMACY PLATFORM
+              </span>
+              <span class="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live & Operational
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+              AI-Enabled Healthcare Management & Pharmacy Inventory System
+            </h1>
+            <p class="text-sm sm:text-base text-cyan-200 font-medium">
+              RFID/QR-based patient identification, digital prescriptions, pharmacy synchronization, OCR inventory processing, and predictive stock analytics.
+            </p>
+            <p class="text-xs text-slate-300 italic border-l-2 border-teal-400 pl-3 pt-0.5">
+              Connecting patients, doctors, pharmacists, and government medicine supply depots into a unified, zero-latency digital ecosystem.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 flex-shrink-0">
+            <button onclick="switchTab('doctor')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white font-bold text-xs shadow-lg shadow-teal-700/30 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-stethoscope"></i> Launch Doctor Station
+            </button>
+            <button onclick="switchTab('pharmacy')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 font-bold text-xs flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-prescription-bottle-medical"></i> Open Dispensary Queue
+            </button>
+            <a href="slides.html" target="_blank" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-cyan-700/20 transition text-center">
+              <i class="fa-solid fa-desktop"></i> View 16-Slide Pitch Deck
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Launch Workstation Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        
+        <!-- Card 1: Doctor Station -->
+        <div onclick="switchTab('doctor')" class="group bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-teal-500 transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+              <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 group-hover:text-teal-600 transition">1. Doctor Clinical Station</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Scan patient cards, view historical visits, input structured prescriptions, and use LLM structured extraction for free-text shorthand notes.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-teal-600">
+            <span>Open Consultation Desk</span>
+            <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition"></i>
+          </div>
+        </div>
+
+        <!-- Card 2: Pharmacist Console -->
+        <div onclick="switchTab('pharmacy')" class="group bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-teal-500 transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+              <i class="fa-solid fa-prescription-bottle-medical"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 group-hover:text-teal-600 transition">2. Pharmacist Dispensary</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Real-time incoming prescription queue. Accept orders, verify shelf stock, dispense medicine with atomic stock deduction, or flag out-of-stock items.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-emerald-600">
+            <span>Manage Dispensary</span>
+            <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition"></i>
+          </div>
+        </div>
+
+        <!-- Card 3: Stock OCR Ingestion -->
+        <div onclick="switchTab('ocr')" class="group bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-teal-500 transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+              <i class="fa-solid fa-file-invoice"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 group-hover:text-teal-600 transition">3. Stock paper/invoice OCR Ingestion</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Capture physical Stock paper/invoices, extract batch numbers & quantities via PaddleOCR, match medicine names with embeddings, and confirm stock.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-amber-600">
+            <span>Upload & Ingest Invoice</span>
+            <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition"></i>
+          </div>
+        </div>
+
+        <!-- Card 4: 6-Digit ID & NFC -->
+        <div onclick="switchTab('patient-id')" class="group bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-teal-500 transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 group-hover:text-teal-600 transition">4. Patient ID, QR & NFC Cards</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Generate unique 6-digit patient cards with dynamic QR codes and simulate 13.56 MHz RFID/NFC desk tap identification for sub-second retrieval.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-purple-600">
+            <span>Issue Cards & Simulate Tap</span>
+            <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition"></i>
+          </div>
+        </div>
+
+        <!-- Card 5: Inventory & ML Shortage Alerts -->
+        <div onclick="switchTab('inventory')" class="group bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-teal-500 transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 group-hover:text-teal-600 transition">5. Live Stock & Predictive ML</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Real-time medicine ledger tracking (e.g. Paracetamol 100 - 2 = 98) and XGBoost time-series forecasting for proactive early-warning shortage alerts.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-teal-600">
+            <span>View Stock Ledger & Alerts</span>
+            <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition"></i>
+          </div>
+        </div>
+
+        <!-- Card 6: Patient Smartphone Simulator -->
+        <div onclick="togglePhoneModal()" class="group bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-teal-500 transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl font-bold mb-3 group-hover:scale-110 transition">
+              <i class="fa-solid fa-mobile-screen"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 group-hover:text-teal-600 transition">6. Patient WhatsApp & SMS Feed</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Live smartphone preview demonstrating automated patient alerts: prescription confirmation, dispensary pickup calls, and medication refill notices.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-rose-600">
+            <span>Simulate Mobile Screen</span>
+            <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Live Clinical & Pharmacy Activity Stream -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h3 class="text-sm font-bold text-slate-900">Hospital Real-Time Event Bus</h3>
+          </div>
+          <span class="text-xs text-slate-400 font-mono">WebSocket Activity Log</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-prescription text-teal-600 text-sm"></i>
+              <span><strong>Prescription Sync:</strong> Dr. Sharma submitted Order #RX-901 for Ramesh Kumar (#482901) &rarr; Transmitted to Pharmacy.</span>
+            </div>
+            <span class="text-slate-400 font-mono text-[10px]">Just now</span>
+          </div>
+
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-boxes-stacked text-cyan-600 text-sm"></i>
+              <span><strong>Atomic Inventory Deduction:</strong> Paracetamol 500mg stock reduced from 100 to 98 units upon dispensing.</span>
+            </div>
+            <span class="text-slate-400 font-mono text-[10px]">2 mins ago</span>
+          </div>
+
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-triangle-exclamation text-amber-500 text-sm"></i>
+              <span><strong>AI Early Warning Alert:</strong> XGBoost predicted shortage for Cetirizine 10mg (8 units remaining).</span>
+            </div>
+            <span class="text-slate-400 font-mono text-[10px]">10 mins ago</span>
+          </div>
+
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-comment-sms text-emerald-600 text-sm"></i>
+              <span><strong>Patient Mobile Notification:</strong> WhatsApp alert delivered to +91 98765 43210 (Prescription Ready).</span>
+            </div>
+            <span class="text-slate-400 font-mono text-[10px]">14 mins ago</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 1: DOCTOR CLINICAL WORKSTATION -->
+    <!-- ========================================================================= -->
+    <section id="view-doctor" class="tab-content hidden space-y-6">
+      
+      <!-- Top Patient Selection & Identification Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          
+          <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl font-bold border border-cyan-100">
+              <i class="fa-solid fa-stethoscope"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Dr. Rajesh Sharma, MD (Internal Medicine)</h2>
+              <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Active Clinical Session
+                </span>
+                <span>• Room 104 (District Govt Hospital)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Patient ID Card Tap / Switcher -->
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div class="text-xs text-slate-500 font-medium">Quick Scan / Select Patient:</div>
+            <button onclick="selectPatient('482901')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-cyan-500 bg-slate-50 hover:bg-cyan-50 text-xs font-mono font-bold text-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-cyan-600"></i> #482901 (Ramesh Kumar)
+            </button>
+            <button onclick="selectPatient('719302')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-cyan-500 bg-slate-50 hover:bg-cyan-50 text-xs font-mono font-bold text-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-cyan-600"></i> #719302 (Sunita Sharma)
+            </button>
+            <button onclick="selectPatient('304812')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-cyan-500 bg-slate-50 hover:bg-cyan-50 text-xs font-mono font-bold text-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-cyan-600"></i> #304812 (Amit Patel)
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Main Doctor Consultation Split View -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Patient Profile & Historical Record (Retrieved via 6-Digit ID/QR/RFID) -->
+        <div class="lg:col-span-4 space-y-4">
+          
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-id-card-clip text-cyan-600"></i>
+                <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Patient Identification</span>
+              </div>
+              <span id="patientIdBadge" class="px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800 font-mono font-bold text-xs">ID #482901</span>
+            </div>
+
+            <!-- Patient Bio Information -->
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-slate-50">
+                <span class="text-slate-400">Full Name:</span>
+                <span id="patientName" class="font-bold text-slate-800">Ramesh Kumar</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-50">
+                <span class="text-slate-400">Age / Gender:</span>
+                <span id="patientAgeGender" class="font-semibold text-slate-700">45 Years / Male</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-50">
+                <span class="text-slate-400">Mobile Phone:</span>
+                <span id="patientPhone" class="font-mono text-slate-700">+91 98765 43210</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-50">
+                <span class="text-slate-400">Known Allergies:</span>
+                <span id="patientAllergies" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">Penicillin</span>
+              </div>
+              <div class="flex justify-between py-1">
+                <span class="text-slate-400">Past Diagnoses:</span>
+                <span id="patientHistory" class="font-medium text-slate-700 text-right">Mild Hypertension, Seasonal Allergy</span>
+              </div>
+            </div>
+
+            <!-- Technology Note Disclaimer (Slide 5 Requirement) -->
+            <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-3 text-[11px] text-cyan-900 leading-tight">
+              <i class="fa-solid fa-circle-info text-cyan-600 mr-1"></i>
+              <strong>Identity Hardware Note:</strong> Patient identification is executed via QR/RFID scan and direct database index lookup (&lt;100ms). No AI model is required for identification.
+            </div>
+          </div>
+
+          <!-- Live Today's Consultation Counters (Slide 7 Feature) -->
+          <div class="bg-gradient-to-br from-slate-900 to-[#0F2137] text-white rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-teal-400 uppercase tracking-wider">Clinical Station Counter</span>
+              <span class="text-[10px] text-slate-400 font-mono">Real-time Increment</span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700 text-center">
+                <span class="text-[10px] text-slate-400 block uppercase">Patients Seen</span>
+                <span id="docPatientSeenCounter" class="text-3xl font-extrabold text-cyan-400 font-mono block my-1">38</span>
+                <span class="text-[10px] text-emerald-400"><i class="fa-solid fa-arrow-up"></i> Auto increments</span>
+              </div>
+              <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700 text-center">
+                <span class="text-[10px] text-slate-400 block uppercase">Prescriptions</span>
+                <span id="docRxIssuedCounter" class="text-3xl font-extrabold text-teal-400 font-mono block my-1">38</span>
+                <span class="text-[10px] text-emerald-400"><i class="fa-solid fa-check"></i> Confirmed orders</span>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 pt-1">
+              <i class="fa-solid fa-shield-halved text-teal-400 mr-1"></i> Anti-fraud rule: Record commits and count advances only after clinical confirmation.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Prescription Entry & AI Model 1 Assistant -->
+        <div class="lg:col-span-8 space-y-4">
+          
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-5">
+            
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-file-prescription text-teal-600"></i> New Digital Prescription Entry
+                </h3>
+                <p class="text-xs text-slate-500">Structured clinical fields with AI unstructuring extraction support</p>
+              </div>
+
+              <!-- AI Model 1 Assistant Button -->
+              <button onclick="openAiStructuringModal()" class="px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i> AI Model 1: Extract from Free-Text Notes
+              </button>
+            </div>
+
+            <!-- Form: 9 Predefined Fields (Slide 6 Requirement) -->
+            <form id="rxForm" onsubmit="handleDoctorConfirm(event)" class="space-y-4">
+              
+              <!-- Row 1: Patient ID, Visit Date, Disease Category -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">1. Patient ID</label>
+                  <input type="text" id="rxPatientId" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 cursor-not-allowed">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">2. Visit Date</label>
+                  <input type="date" id="rxVisitDate" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">3. Disease / Department</label>
+                  <select id="rxDepartment" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <option value="General Medicine - Acute Bronchitis">General Medicine - Acute Bronchitis</option>
+                    <option value="Pulmonology - Asthma Exacerbation">Pulmonology - Asthma Exacerbation</option>
+                    <option value="Internal Medicine - Viral Pharyngitis">Internal Medicine - Viral Pharyngitis</option>
+                    <option value="Cardiology - Hypertension Follow-up">Cardiology - Hypertension Follow-up</option>
+                    <option value="Gastroenterology - Acute Dyspepsia">Gastroenterology - Acute Dyspepsia</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 2: Medicine Formulary & Dosage -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-8">
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    4. Medicine Name <span class="text-[10px] text-teal-600 font-normal">(Live Pharmacy Stock Checked)</span>
+                  </label>
+                  <select id="rxMedicine" onchange="updateCalculatedQuantity()" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <option value="Paracetamol 500 mg" data-dosage="500 mg">Paracetamol 500 mg (Available Stock: 100 units)</option>
+                    <option value="Amoxicillin 500 mg" data-dosage="500 mg">Amoxicillin 500 mg (Available Stock: 45 units)</option>
+                    <option value="Cetirizine 10 mg" data-dosage="10 mg">Cetirizine 10 mg (Available Stock: 8 units - Low!)</option>
+                    <option value="Metformin 500 mg" data-dosage="500 mg">Metformin 500 mg (Available Stock: 150 units)</option>
+                    <option value="Azithromycin 250 mg" data-dosage="250 mg">Azithromycin 250 mg (Available Stock: 20 units)</option>
+                    <option value="Salbutamol Inhaler 100mcg" data-dosage="100 mcg">Salbutamol Inhaler (Available Stock: 5 units)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">5. Dosage Strength</label>
+                  <input type="text" id="rxDosage" value="500 mg" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+              </div>
+
+              <!-- Row 3: Frequency, Number of Days, Total Quantity (Auto-calc) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">6. Frequency</label>
+                  <select id="rxFrequency" onchange="updateCalculatedQuantity()" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <option value="1-0-1 (Twice daily after food)" data-times="2">1-0-1 (Twice daily after food)</option>
+                    <option value="1-1-1 (Thrice daily after food)" data-times="3">1-1-1 (Thrice daily after food)</option>
+                    <option value="0-0-1 (Once daily at night)" data-times="1">0-0-1 (Once daily at night)</option>
+                    <option value="1-0-0 (Once daily in morning)" data-times="1">1-0-0 (Once daily in morning)</option>
+                    <option value="SOS (As needed when in pain)" data-times="2">SOS (As needed when in pain)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">7. Number of Days</label>
+                  <input type="number" id="rxDays" min="1" max="90" value="5" onchange="updateCalculatedQuantity()" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">8. Total Quantity (Auto)</label>
+                  <div class="flex items-center">
+                    <input type="number" id="rxQuantity" value="10" readonly class="w-full bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 text-xs font-extrabold text-teal-900 font-mono cursor-not-allowed">
+                    <span class="ml-2 text-xs text-slate-400 font-medium">units</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 4: Follow-up Date & Instructions -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">9. Follow-Up Date</label>
+                  <input type="date" id="rxFollowUp" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Dietary & Intake Instructions</label>
+                  <input type="text" id="rxInstructions" value="Drink warm water, avoid cold exposure, rest adequately." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+              </div>
+
+              <!-- Action Confirmation Button -->
+              <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                  <i class="fa-solid fa-lock text-slate-400"></i>
+                  <span>Confirmation locks entry and pushes real-time WebSocket packet to pharmacy.</span>
+                </div>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold text-xs shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-circle-check text-sm"></i> Confirm & Dispatch Prescription
+                </button>
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 2: PHARMACIST DISPENSARY CONSOLE -->
+    <!-- ========================================================================= -->
+    <section id="view-pharmacy" class="tab-content hidden space-y-6">
+      
+      <!-- Top Pharmacy Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold border border-emerald-100">
+            <i class="fa-solid fa-prescription-bottle-medical"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Hospital Central Dispensary & Pharmacy Counter 1</h2>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> WebSocket Live Stream Connected
+              </span>
+              <span>• Pharmacist: Anita Verma, R.Ph.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right text-xs">
+            <span class="text-slate-400 block">Today's Dispensed Count:</span>
+            <span id="pharmacyDispensedCounter" class="text-base font-extrabold text-slate-900 font-mono">486 units</span>
+          </div>
+          <button onclick="simulateCustomerWalkIn()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-qrcode"></i> Scan Patient ID
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Pharmacy Workflow & Queue (Slide 8 & 9 Requirements) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left: Incoming Synchronized Prescriptions Queue -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-arrows-split-up-and-left text-teal-600"></i>
+                <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Synchronized Rx Queue</span>
+              </div>
+              <span id="queueBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-mono font-bold">2 Pending</span>
+            </div>
+
+            <!-- List of incoming orders -->
+            <div id="rxQueueList" class="space-y-2.5 max-h-[500px] overflow-y-auto custom-scrollbar pr-1">
+              <!-- Dynamically populated via JS -->
+            </div>
+          </div>
+
+          <!-- Real-Time Tech Distinction Note (Slide 8 Requirement) -->
+          <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-3.5 text-xs text-cyan-950">
+            <i class="fa-solid fa-bolt text-cyan-600 mr-1.5"></i>
+            <strong>Zero AI Requirement:</strong> Real-time synchronization uses backend APIs, databases, and WebSockets. It does not require an AI model.
+          </div>
+        </div>
+
+        <!-- Right: Active Dispensing Terminal -->
+        <div class="lg:col-span-7 space-y-4">
+          
+          <div id="activePrescriptionCard" class="bg-white border-2 border-teal-500/40 rounded-2xl p-5 shadow-sm space-y-5">
+            
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-600">Current Order in Fulfillment</span>
+                <h3 id="dispenseRxTitle" class="text-base font-bold text-slate-900">Select an order from the queue</h3>
+              </div>
+              <span id="dispenseStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">Awaiting Order</span>
+            </div>
+
+            <!-- Order Details -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-slate-400 block text-[10px]">Patient ID:</span>
+                <span id="dispensePatientId" class="font-bold text-slate-800 font-mono">-</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-slate-400 block text-[10px]">Patient Name:</span>
+                <span id="dispensePatientName" class="font-bold text-slate-800">-</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-slate-400 block text-[10px]">Prescribed By:</span>
+                <span id="dispenseDoctor" class="font-semibold text-slate-700">-</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-slate-400 block text-[10px]">Consultation Date:</span>
+                <span id="dispenseDate" class="font-mono text-slate-700">-</span>
+              </div>
+            </div>
+
+            <!-- Prescribed Medicine Item & Live Shelf Stock Check (Slide 9 & 10 Feature) -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block">Prescribed Medicine & Shelf Verification</span>
+              
+              <div class="bg-white rounded-xl p-3 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 id="dispenseMedicineName" class="text-sm font-bold text-slate-900">-</h4>
+                  <p id="dispenseMedicineDosage" class="text-xs text-slate-500">-</p>
+                </div>
+                
+                <!-- Atomic Balance Preview Box -->
+                <div class="flex items-center space-x-3 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5 text-xs">
+                  <div>
+                    <span class="text-[10px] text-teal-800 block">Available Stock:</span>
+                    <span id="dispenseCurrentStock" class="font-mono font-bold text-teal-950">100 units</span>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-teal-500 text-xs"></i>
+                  <div>
+                    <span class="text-[10px] text-teal-800 block">Required Qty:</span>
+                    <span id="dispenseRequiredQty" class="font-mono font-bold text-rose-600">- 2 units</span>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-teal-500 text-xs"></i>
+                  <div>
+                    <span class="text-[10px] text-teal-800 block">Updated Balance:</span>
+                    <span id="dispenseUpdatedBalance" class="font-mono font-bold text-emerald-700">98 units</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons: Accept -> Check Availability -> Dispense / Out of Stock (Slide 9 Flow) -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <button id="btnAcceptRx" onclick="handleAcceptRx()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-handshake"></i> Step 1: Accept Prescription
+              </button>
+
+              <div class="flex items-center space-x-2">
+                <button id="btnOutOfStock" onclick="handleMarkOutOfStock()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-ban"></i> Mark Out of Stock
+                </button>
+                <button id="btnConfirmDispense" onclick="handleConfirmDispense()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-600/30">
+                  <i class="fa-solid fa-check-double"></i> Confirm Dispensing
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Audit Log Trail -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">Recent Dispensing Activity Log</span>
+            <div id="dispenseAuditLog" class="space-y-1.5 text-xs text-slate-600">
+              <div class="flex justify-between p-2 rounded bg-slate-50">
+                <span>Paracetamol 500mg (2 units) dispensed to #482901</span>
+                <span class="text-slate-400 font-mono">10:42 AM</span>
+              </div>
+              <div class="flex justify-between p-2 rounded bg-slate-50">
+                <span>Amoxicillin 500mg (10 units) dispensed to #719302</span>
+                <span class="text-slate-400 font-mono">10:15 AM</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 3: LIVE INVENTORY & PREDICTIVE ANALYTICS -->
+    <!-- ========================================================================= -->
+    <section id="view-inventory" class="tab-content hidden space-y-6">
+      
+      <!-- Top Metrics Overview (Slide 10 Visual Requirements) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-box-open"></i>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block uppercase font-bold">Medicines Issued Today</span>
+            <span id="statMedicinesIssued" class="text-xl font-extrabold text-slate-900 font-mono">512 Units</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-warehouse"></i>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block uppercase font-bold">Remaining Formulary Stock</span>
+            <span id="statRemainingStock" class="text-xl font-extrabold text-slate-900 font-mono">12,480 Units</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-circle-exclamation"></i>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block uppercase font-bold">Out-of-Stock Medicines</span>
+            <span id="statOutOfStock" class="text-xl font-extrabold text-rose-600 font-mono">3 Items</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block uppercase font-bold">Pending Prescriptions</span>
+            <span id="statPendingRx" class="text-xl font-extrabold text-amber-600 font-mono">2 Orders</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Split View: Live Stock Ledger & AI Shortage Prediction (AI Model 4) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left: Live Inventory Ledger Table -->
+        <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-table-list text-cyan-600"></i>
+              <h3 class="text-sm font-bold text-slate-900">Hospital Pharmacy Live Stock Ledger</h3>
+            </div>
+            <span class="text-xs text-slate-400">Atomic real-time updates upon dispensing</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                  <th class="py-2.5 px-3">Medicine Formulation</th>
+                  <th class="py-2.5 px-3">Batch #</th>
+                  <th class="py-2.5 px-3">Available Stock</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">Action</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody" class="divide-y divide-slate-100">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: AI Model 4 Stock Shortage Prediction (Slide 13 Requirement) -->
+        <div class="lg:col-span-4 space-y-4">
+          
+          <div class="bg-gradient-to-br from-slate-900 to-[#0F2137] text-white rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs font-bold text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-brain"></i> AI Model 4: Shortage Predictor
+              </span>
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-mono">XGBoost ML</span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Analyzes historical dispensing rates, current stock levels, seasonal trends, and upcoming clinic appointments to forecast supply depletion.
+            </p>
+
+            <!-- Active Early Warning Alert (Slide 13 Quote) -->
+            <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3.5 space-y-1.5">
+              <div class="flex items-center gap-2 text-amber-400 font-bold text-xs">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Early Warning Stock Alert:</span>
+              </div>
+              <p class="text-xs text-amber-200 font-semibold italic">
+                “Stock Alert: Cetirizine 10mg may deplete in 36 hours. Recommend replenishment of 200 units.”
+              </p>
+              <div class="text-[10px] text-slate-400 pt-1">Risk Score: 91.4% • Daily Consumption: 14 units/day</div>
+            </div>
+
+            <div class="bg-slate-800/80 rounded-xl p-3 text-xs space-y-2 border border-slate-700">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Model Input Features:</span>
+              <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-300">
+                <span>• Shelf balance</span>
+                <span>• 7-Day Moving Avg</span>
+                <span>• Seasonal trends</span>
+                <span>• Scheduled visits</span>
+              </div>
+            </div>
+
+            <div class="text-[10px] text-slate-400 italic pt-1 border-t border-slate-800">
+              Note: Early-warning alerts assist administrative procurement. Medical and prescription authority remains with physicians.
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 4: OCR FOR GOVERNMENT STOCK DOCUMENTS ("Stock paper/invoice") -->
+    <!-- ========================================================================= -->
+    <section id="view-ocr" class="tab-content hidden space-y-6">
+      
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px] uppercase tracking-wider">AI Model 3 & Model 2 Pipeline</span>
+            <h2 class="text-base font-bold text-slate-900 mt-1">AI OCR for Government Stock Documents (Stock paper/invoice)</h2>
+            <p class="text-xs text-slate-500">Extracts line items from physical Stock paper/invoices, normalizes medicine names, and requires pharmacist signoff before database commit.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold">PaddleOCR / Vision API</span>
+        </div>
+
+        <!-- Preset Invoice Selector & Upload Simulation -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+          
+          <!-- Left: Document Preview & Ingestion -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center space-y-3">
+              <div class="w-12 h-12 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">Upload Physical Stock paper/invoice</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Capture photo via webcam or choose government supply voucher preset</p>
+              </div>
+
+              <!-- Presets -->
+              <div class="flex flex-col gap-2 pt-2 text-left">
+                <button onclick="loadSampleInvoice('depot')" class="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-xs transition flex items-center justify-between">
+                  <div>
+                    <span class="font-bold text-slate-800 block">Govt Medical Depot Invoice #GMD-2026-89</span>
+                    <span class="text-[10px] text-slate-500">Paracetamol 500mg, Amoxicillin 500mg • Date: Today</span>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                </button>
+
+                <button onclick="loadSampleInvoice('district')" class="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-xs transition flex items-center justify-between">
+                  <div>
+                    <span class="font-bold text-slate-800 block">District Supply Office Stock paper/invoice #DSO-401</span>
+                    <span class="text-[10px] text-slate-500">Cetirizine 10mg, Metformin 500mg • Date: Today</span>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                </button>
+              </div>
+
+              <button onclick="runOcrExtraction()" id="btnRunOcr" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-bolt"></i> Run AI OCR & Extraction Pipeline
+              </button>
+            </div>
+
+            <div class="bg-cyan-900 text-white rounded-xl p-3.5 text-xs space-y-1">
+              <span class="text-cyan-300 font-bold uppercase tracking-wider block text-[10px]">Processing Pipeline:</span>
+              <p class="text-slate-200 text-[11px]">
+                Stock paper/invoice &rarr; Photo Upload &rarr; OCR Model &rarr; Text/Table Extraction &rarr; Sentence Transformer Matching &rarr; Pharmacist Verification &rarr; Inventory DB Update
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Extracted Table & Pharmacist Verification Box -->
+          <div class="lg:col-span-7 space-y-4">
+            
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-receipt text-teal-600"></i>
+                  <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Extracted Stock paper/invoice Data</span>
+                </div>
+                <span id="ocrStatusBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-mono font-bold">Ready</span>
+              </div>
+
+              <!-- Metadata fields extracted -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="p-2 rounded bg-slate-50 border border-slate-100">
+                  <span class="text-slate-400 block text-[10px]">Invoice Ref:</span>
+                  <span id="ocrInvoiceRef" class="font-bold text-slate-800 font-mono">#GMD-2026-89</span>
+                </div>
+                <div class="p-2 rounded bg-slate-50 border border-slate-100">
+                  <span class="text-slate-400 block text-[10px]">Invoice Date:</span>
+                  <span id="ocrInvoiceDate" class="font-mono text-slate-700">2026-09-17</span>
+                </div>
+                <div class="p-2 rounded bg-slate-50 border border-slate-100">
+                  <span class="text-slate-400 block text-[10px]">Supplier:</span>
+                  <span id="ocrSupplier" class="font-semibold text-slate-700">State Medical Logistics</span>
+                </div>
+                <div class="p-2 rounded bg-slate-50 border border-slate-100">
+                  <span class="text-slate-400 block text-[10px]">Status:</span>
+                  <span id="ocrVerifiedStatus" class="font-bold text-amber-600">Pending Verification</span>
+                </div>
+              </div>
+
+              <!-- Extracted Items Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                      <th class="py-2 px-3">Raw Scanned Name</th>
+                      <th class="py-2 px-3">AI Matched Code</th>
+                      <th class="py-2 px-3">Batch #</th>
+                      <th class="py-2 px-3">Qty Received</th>
+                      <th class="py-2 px-3">Expiry</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ocrExtractedItemsTable" class="divide-y divide-slate-100 text-slate-700">
+                    <tr>
+                      <td class="py-2 px-3 font-medium">Paracetamol 500 mg (Tab)</td>
+                      <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-mono font-bold text-[11px]">PARACETAMOL_500MG</span></td>
+                      <td class="py-2 px-3 font-mono">#PCM-991</td>
+                      <td class="py-2 px-3 font-bold text-emerald-600">+ 100 units</td>
+                      <td class="py-2 px-3 font-mono">12/2027</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-medium">Amoxicillin Cap 500</td>
+                      <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-mono font-bold text-[11px]">AMOXICILLIN_500MG</span></td>
+                      <td class="py-2 px-3 font-mono">#AMX-442</td>
+                      <td class="py-2 px-3 font-bold text-emerald-600">+ 50 units</td>
+                      <td class="py-2 px-3 font-mono">08/2027</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Verification Confirmation Button (Slide 11 Mandatory Note) -->
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-xs text-amber-900 leading-tight">
+                  <i class="fa-solid fa-user-check text-amber-600 mr-1"></i>
+                  <strong>Pharmacist Verification Step:</strong> Verify quantities and batch numbers before committing to live inventory.
+                </div>
+                <button onclick="commitOcrStockUpdate()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 whitespace-nowrap transition">
+                  <i class="fa-solid fa-database"></i> Confirm & Update Live Stock
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 5: 6-DIGIT PATIENT ID CARD & NFC SIMULATOR -->
+    <!-- ========================================================================= -->
+    <section id="view-patient-id" class="tab-content hidden space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left: Patient Card Generator -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-address-card text-teal-600"></i> Generate 6-Digit Patient ID Card
+            </h3>
+            <span class="text-xs text-slate-400">Reception Desk</span>
+          </div>
+
+          <form onsubmit="handleGenerateNewPatient(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Full Name</label>
+              <input type="text" id="genName" required placeholder="e.g. Priya Sundaram" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Age</label>
+                <input type="number" id="genAge" required value="32" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Gender</label>
+                <select id="genGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Mobile Phone (For SMS/WhatsApp)</label>
+              <input type="tel" id="genPhone" required value="+91 98450 11223" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Allergies / Special Notes</label>
+              <input type="text" id="genAllergies" placeholder="e.g. None / Sulfa drugs" value="None" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus-circle"></i> Issue New 6-Digit ID Card
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Physical Card Mockup Preview (Slide 5 Visual) -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center space-y-4">
+          
+          <div class="w-full max-w-md bg-gradient-to-tr from-[#0F2137] via-slate-900 to-teal-950 text-white rounded-2xl p-6 shadow-2xl border-2 border-teal-500/40 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-teal-500/10 blur-2xl"></div>
+            
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <span class="text-[10px] font-bold tracking-widest text-teal-400 uppercase block">Government Healthcare System</span>
+                <h4 class="text-sm font-extrabold text-white">Universal Patient Health Card</h4>
+              </div>
+              <div class="flex items-center gap-1.5 text-teal-300 text-xs">
+                <i class="fa-solid fa-wifi rotate-90"></i>
+                <span class="text-[10px] font-mono font-bold uppercase">RFID / NFC</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 my-2">
+              <div class="space-y-1">
+                <span class="text-[10px] text-slate-400 block uppercase">Permanent 6-Digit ID</span>
+                <div id="cardDisplayId" class="text-3xl font-extrabold font-mono tracking-wider text-cyan-300">#482901</div>
+                <div id="cardDisplayName" class="text-base font-bold text-white pt-1">Ramesh Kumar</div>
+                <div id="cardDisplayBio" class="text-xs text-slate-300">45M • Allergies: Penicillin</div>
+              </div>
+
+              <!-- Real QR Code generated here -->
+              <div class="bg-white p-2 rounded-xl shadow-md border border-slate-200">
+                <div id="patientQrCode"></div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-400">
+              <span>National Health Registry</span>
+              <span class="font-mono text-teal-400 font-bold">13.56 MHz NFC Chip Verified</span>
+            </div>
+          </div>
+
+          <!-- NFC Tap Simulator Buttons -->
+          <div class="flex items-center gap-3">
+            <button onclick="simulateNfcTap()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 text-xs font-bold transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-wifi rotate-90"></i> Simulate RFID / NFC Tap at Doctor Desk
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 6: COMPLETE ARCHITECTURE & AI MODELS SUMMARY -->
+    <!-- ========================================================================= -->
+    <section id="view-architecture" class="tab-content hidden space-y-6">
+      
+      <!-- Slide 12 & 13 AI Models Breakdown -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px] uppercase">AI Model 1</span>
+          <h4 class="text-xs font-bold text-slate-900">Prescription Structuring</h4>
+          <p class="text-[11px] text-slate-600">LLM with structured JSON output parses unorganized clinical doctor notes into validated schema fields.</p>
+          <span class="text-[10px] text-teal-700 font-mono font-bold block pt-1">LLM / Gemini / Llama-3</span>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold text-[10px] uppercase">AI Model 2</span>
+          <h4 class="text-xs font-bold text-slate-900">Medicine Name Matching</h4>
+          <p class="text-[11px] text-slate-600">Sentence Transformer embeds OCR strings to resolve brand spelling variants to standard inventory formulary IDs.</p>
+          <span class="text-[10px] text-cyan-700 font-mono font-bold block pt-1">all-MiniLM-L6-v2 Embeddings</span>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px] uppercase">AI Model 3</span>
+          <h4 class="text-xs font-bold text-slate-900">Stock OCR Document Engine</h4>
+          <p class="text-[11px] text-slate-600">Extracts tabular text, medicine names, batch numbers, and expiry dates from physical Stock paper/invoices.</p>
+          <span class="text-[10px] text-amber-700 font-mono font-bold block pt-1">PaddleOCR / Cloud Vision API</span>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px] uppercase">AI Model 4</span>
+          <h4 class="text-xs font-bold text-slate-900">Stock Shortage Prediction</h4>
+          <p class="text-[11px] text-slate-600">Gradient boosted models forecast potential medicine depletion days before shortages affect clinical care.</p>
+          <span class="text-[10px] text-purple-700 font-mono font-bold block pt-1">XGBoost / Random Forest</span>
+        </div>
+
+      </div>
+
+      <!-- Slide 16 Technology Stack Table -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">System Architecture Specification Matrix</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white font-bold text-[11px] uppercase">
+                <th class="py-2.5 px-3">Module</th>
+                <th class="py-2.5 px-3">Suggested Technology</th>
+                <th class="py-2.5 px-3">Purpose in Ecosystem</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="py-2 px-3 font-bold text-cyan-800">Frontend</td>
+                <td class="py-2 px-3 font-semibold">React.js or Flutter</td>
+                <td class="py-2 px-3 text-slate-500">Doctor, pharmacist, and admin responsive dashboards</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="py-2 px-3 font-bold text-cyan-800">Backend</td>
+                <td class="py-2 px-3 font-semibold">Node.js, FastAPI, or Django</td>
+                <td class="py-2 px-3 text-slate-500">APIs and business logic</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-cyan-800">Database</td>
+                <td class="py-2 px-3 font-semibold">PostgreSQL or MySQL</td>
+                <td class="py-2 px-3 text-slate-500">Patient, prescription, and inventory data</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="py-2 px-3 font-bold text-cyan-800">QR / RFID / NFC</td>
+                <td class="py-2 px-3 font-semibold">QR scanner, RFID/NFC reader, Web Bluetooth / Serial API</td>
+                <td class="py-2 px-3 text-slate-500">Patient identification (Hardware/Protocol)</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-cyan-800">Real-Time Sync</td>
+                <td class="py-2 px-3 font-semibold">WebSockets or Firebase Realtime Database</td>
+                <td class="py-2 px-3 text-slate-500">Instant dashboard updates</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="py-2 px-3 font-bold text-cyan-800">OCR</td>
+                <td class="py-2 px-3 font-semibold">PaddleOCR, Tesseract, Google Vision, or AWS Textract</td>
+                <td class="py-2 px-3 text-slate-500">Stock document extraction from Stock paper/invoice</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-cyan-800">Notifications</td>
+                <td class="py-2 px-3 font-semibold">WhatsApp Business API and SMS Gateway API</td>
+                <td class="py-2 px-3 text-slate-500">Patient updates and refill reminders</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: AI MODEL 1 UNSTRUCTURED NOTE STRUCTURING -->
+  <!-- ========================================================================= -->
+  <div id="aiNoteModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i> AI Model 1: Clinical Free-Text Structuring
+        </h4>
+        <button onclick="closeAiStructuringModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <p class="text-xs text-slate-600">
+        Simulate a clinician speaking or typing rapid unformatted shorthand. The LLM parses it into strict structured fields:
+      </p>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Clinician Free-Text Note</label>
+        <textarea id="aiFreeTextInput" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:ring-2 focus:ring-purple-500 focus:outline-none">Patient Ramesh Kumar has fever and throat irritation. Give Paracetamol 500mg twice daily for 5 days. Return after 7 days if symptoms persist.</textarea>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-2">
+        <button onclick="closeAiStructuringModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button>
+        <button onclick="applyAiStructuring()" class="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i> Parse & Fill Prescription Fields
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: PATIENT SMARTPHONE NOTIFICATIONS SIMULATION (Slide 14 Feature) -->
+  <!-- ========================================================================= -->
+  <div id="phoneModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-[2.5rem] p-4 max-w-sm w-full border-4 border-slate-700 shadow-2xl space-y-3 relative">
+      
+      <!-- Phone Top Notch -->
+      <div class="w-32 h-4 bg-slate-800 rounded-full mx-auto"></div>
+      
+      <!-- Phone Screen Container -->
+      <div class="bg-slate-100 rounded-3xl p-3 space-y-3 min-h-[440px] max-h-[500px] overflow-y-auto custom-scrollbar flex flex-col justify-between">
+        
+        <!-- Header -->
+        <div class="bg-teal-700 text-white rounded-2xl p-2.5 text-xs flex items-center justify-between shadow">
+          <div class="flex items-center gap-2">
+            <i class="fa-brands fa-whatsapp text-emerald-300 text-sm"></i>
+            <div>
+              <span class="font-bold block">Hospital Care Notify</span>
+              <span class="text-[9px] text-teal-200">Verified Health Service</span>
+            </div>
+          </div>
+          <button onclick="togglePhoneModal()" class="text-white hover:text-slate-200 text-xs font-bold">&times;</button>
+        </div>
+
+        <!-- Chat / Notification Bubbles -->
+        <div id="phoneChatMessages" class="space-y-2 text-xs flex-1 my-2">
+          <!-- Initial Welcome message -->
+          <div class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 space-y-1">
+            <span class="text-[9px] font-bold text-teal-700 block">GOVT HEALTH DISPENSARY</span>
+            <p class="text-slate-800 text-[11px]">Welcome to the Hospital Care Portal. Your 6-Digit ID is <strong class="text-teal-700">#482901</strong>.</p>
+            <span class="text-[9px] text-slate-400 block text-right">09:00 AM</span>
+          </div>
+        </div>
+
+        <!-- Status footer -->
+        <div class="text-center text-[10px] text-slate-400">
+          Simulated WhatsApp & SMS Gateway Output
+        </div>
+
+      </div>
+
+      <!-- Home bar -->
+      <div class="w-24 h-1 bg-slate-700 rounded-full mx-auto"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        <strong>AI-Enabled Healthcare Management & Pharmacy Inventory System</strong> • Hackathon Prototype
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="slides.html" class="text-teal-600 hover:underline font-semibold">16-Slide Presentation</a>
+        <a href="Healthcare_Management_Pharmacy_Inventory_Presentation.pptx" download class="text-cyan-600 hover:underline font-semibold">Download PPTX</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT APPLICATION CORE ENGINE -->
+  <!-- ========================================================================= -->
+  <script>
+    // System In-Memory Data State
+    let appState = {
+      patientCount: 38,
+      rxCount: 38,
+      medicinesDispensedToday: 512,
+      activePatientId: '482901',
+      patients: {
+        '482901': {
+          id: '482901',
+          name: 'Ramesh Kumar',
+          ageGender: '45 Years / Male',
+          phone: '+91 98765 43210',
+          allergies: 'Penicillin',
+          history: 'Mild Hypertension, Seasonal Allergy'
+        },
+        '719302': {
+          id: '719302',
+          name: 'Sunita Sharma',
+          ageGender: '38 Years / Female',
+          phone: '+91 98111 22334',
+          allergies: 'None',
+          history: 'Bronchial Asthma, Mild Anemia'
+        },
+        '304812': {
+          id: '304812',
+          name: 'Amit Patel',
+          ageGender: '29 Years / Male',
+          phone: '+91 97222 33445',
+          allergies: 'Sulfa Drugs',
+          history: 'No significant past illness'
+        }
+      },
+      inventory: [
+        { id: 'PARACETAMOL_500MG', name: 'Paracetamol 500 mg', batch: '#PCM-991', stock: 100, minStock: 20, unit: 'units' },
+        { id: 'AMOXICILLIN_500MG', name: 'Amoxicillin 500 mg', batch: '#AMX-442', stock: 45, minStock: 15, unit: 'units' },
+        { id: 'CETIRIZINE_10MG', name: 'Cetirizine 10 mg', batch: '#CTZ-108', stock: 8, minStock: 20, unit: 'units' },
+        { id: 'METFORMIN_500MG', name: 'Metformin 500 mg', batch: '#MET-501', stock: 150, minStock: 30, unit: 'units' },
+        { id: 'AZITHROMYCIN_250MG', name: 'Azithromycin 250 mg', batch: '#AZI-220', stock: 20, minStock: 10, unit: 'units' },
+        { id: 'SALBUTAMOL_INHALER', name: 'Salbutamol Inhaler 100mcg', batch: '#SLB-014', stock: 5, minStock: 10, unit: 'canisters' }
+      ],
+      pharmacyQueue: [
+        {
+          rxId: 'RX-901',
+          patientId: '482901',
+          patientName: 'Ramesh Kumar',
+          doctor: 'Dr. Rajesh Sharma',
+          date: '2026-09-17',
+          medicineName: 'Paracetamol 500 mg',
+          dosage: '500 mg (1-0-1 | 5 days)',
+          qty: 2, // Matches slide 10 example: 100 - 2 = 98!
+          status: 'PENDING_ACCEPT'
+        },
+        {
+          rxId: 'RX-902',
+          patientId: '719302',
+          patientName: 'Sunita Sharma',
+          doctor: 'Dr. Rajesh Sharma',
+          date: '2026-09-17',
+          medicineName: 'Amoxicillin 500 mg',
+          dosage: '500 mg (1-0-1 | 5 days)',
+          qty: 10,
+          status: 'PENDING_ACCEPT'
+        }
+      ],
+      currentDispenseOrder: null
+    };
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set today's date in form fields
+      const todayStr = new Date().toISOString().split('T')[0];
+      const nextWeek = new Date();
+      nextWeek.setDate(nextWeek.getDate() + 7);
+      const nextWeekStr = nextWeek.toISOString().split('T')[0];
+
+      document.getElementById('rxVisitDate').value = todayStr;
+      document.getElementById('rxFollowUp').value = nextWeekStr;
+
+      selectPatient('482901');
+      updateCalculatedQuantity();
+      renderPharmacyQueue();
+      renderInventoryTable();
+      updateHeaderCounters();
+      generateCardQrCode('482901');
+      switchTab('overview');
+    });
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-tab').forEach(el => {
+        el.classList.remove('bg-teal-600', 'text-white', 'shadow-sm');
+        el.classList.add('text-slate-300');
+      });
+
+      const activeView = document.getElementById(`view-${tabId}`);
+      const activeTabBtn = document.getElementById(`tab-${tabId}`);
+      if (activeView) activeView.classList.remove('hidden');
+      if (activeTabBtn) {
+        activeTabBtn.classList.remove('text-slate-300');
+        activeTabBtn.classList.add('bg-teal-600', 'text-white', 'shadow-sm');
+      }
+    }
+
+    // Select Active Patient
+    function selectPatient(patientId) {
+      const p = appState.patients[patientId];
+      if (!p) return;
+
+      appState.activePatientId = patientId;
+      document.getElementById('patientIdBadge').textContent = `ID #${p.id}`;
+      document.getElementById('rxPatientId').value = `#${p.id}`;
+      document.getElementById('patientName').textContent = p.name;
+      document.getElementById('patientAgeGender').textContent = p.ageGender;
+      document.getElementById('patientPhone').textContent = p.phone;
+      document.getElementById('patientAllergies').textContent = p.allergies;
+      document.getElementById('patientHistory').textContent = p.history;
+
+      // Card preview updates
+      document.getElementById('cardDisplayId').textContent = `#${p.id}`;
+      document.getElementById('cardDisplayName').textContent = p.name;
+      document.getElementById('cardDisplayBio').textContent = `${p.ageGender} • Allergies: ${p.allergies}`;
+      generateCardQrCode(p.id);
+    }
+
+    // Dynamic QR Code Rendering
+    function generateCardQrCode(patientId) {
+      const qrContainer = document.getElementById('patientQrCode');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: `HEALTH-ID:${patientId}`,
+        width: 80,
+        height: 80,
+        colorDark: "#0F2137",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    // Auto calculate prescription total quantity
+    function updateCalculatedQuantity() {
+      const freqSelect = document.getElementById('rxFrequency');
+      const times = parseInt(freqSelect.options[freqSelect.selectedIndex].getAttribute('data-times') || '2');
+      const days = parseInt(document.getElementById('rxDays').value || '5');
+      const total = times * days;
+      document.getElementById('rxQuantity').value = total;
+
+      const medSelect = document.getElementById('rxMedicine');
+      const dosage = medSelect.options[medSelect.selectedIndex].getAttribute('data-dosage') || '500 mg';
+      document.getElementById('rxDosage').value = dosage;
+    }
+
+    // Doctor Confirm & Dispatch (Slide 6 & 7 Logic)
+    function handleDoctorConfirm(e) {
+      e.preventDefault();
+
+      const p = appState.patients[appState.activePatientId];
+      const medName = document.getElementById('rxMedicine').value;
+      const dosage = document.getElementById('rxDosage').value;
+      const freq = document.getElementById('rxFrequency').value;
+      const days = document.getElementById('rxDays').value;
+      const qty = parseInt(document.getElementById('rxQuantity').value);
+      const followUp = document.getElementById('rxFollowUp').value;
+
+      // Increment counters (Slide 7: 1 to 2, 2 to 3...)
+      appState.patientCount++;
+      appState.rxCount++;
+      updateHeaderCounters();
+
+      const newRx = {
+        rxId: `RX-${Math.floor(100 + Math.random() * 900)}`,
+        patientId: p.id,
+        patientName: p.name,
+        doctor: 'Dr. Rajesh Sharma',
+        date: document.getElementById('rxVisitDate').value,
+        medicineName: medName,
+        dosage: `${dosage} (${freq} | ${days} days)`,
+        qty: qty,
+        status: 'PENDING_ACCEPT'
+      };
+
+      // Push to shared real-time queue
+      appState.pharmacyQueue.unshift(newRx);
+      renderPharmacyQueue();
+
+      // Trigger simulated WhatsApp notification
+      sendPatientNotification(p.phone, `Prescription Confirmed: Dr. Rajesh Sharma has prescribed ${medName} (${qty} units). Your order has been dispatched to Hospital Central Pharmacy.`);
+
+      showToast("Prescription Confirmed & Sent", `Order #${newRx.rxId} synchronized to pharmacy. Daily patient count incremented to ${appState.patientCount}.`);
+    }
+
+    // Render Pharmacy Queue (Slide 8 & 9)
+    function renderPharmacyQueue() {
+      const list = document.getElementById('rxQueueList');
+      const badge = document.getElementById('queueBadge');
+      const headerBadge = document.getElementById('pharmacyQueueCountBadge');
+      
+      const pendingOrders = appState.pharmacyQueue.filter(item => item.status !== 'DISPENSED');
+      badge.textContent = `${pendingOrders.length} Pending`;
+      headerBadge.textContent = pendingOrders.length;
+      document.getElementById('headerPendingCount').textContent = pendingOrders.length;
+      document.getElementById('statPendingRx').textContent = `${pendingOrders.length} Orders`;
+
+      list.innerHTML = '';
+      if (pendingOrders.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No pending prescriptions in queue.</div>`;
+        return;
+      }
+
+      pendingOrders.forEach((order, idx) => {
+        const item = document.createElement('div');
+        item.className = `p-3 rounded-xl border transition cursor-pointer ${
+          appState.currentDispenseOrder && appState.currentDispenseOrder.rxId === order.rxId 
+            ? 'bg-teal-50 border-teal-500 shadow-sm' 
+            : 'bg-white border-slate-200 hover:border-teal-400'
+        }`;
+        item.onclick = () => selectOrderForDispensing(order.rxId);
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-xs text-slate-800">#${order.patientId} - ${order.patientName}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              order.status === 'ACCEPTED' ? 'bg-cyan-100 text-cyan-800' : 'bg-amber-100 text-amber-800'
+            }">${order.status === 'ACCEPTED' ? 'Accepted' : 'New Order'}</span>
+          </div>
+          <div class="text-xs font-semibold text-teal-800 mt-1">${order.medicineName} (${order.qty} units)</div>
+          <div class="text-[11px] text-slate-500 mt-0.5 flex justify-between">
+            <span>By: ${order.doctor}</span>
+            <span class="font-mono">${order.date}</span>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+
+      // Select first if none selected
+      if (!appState.currentDispenseOrder && pendingOrders.length > 0) {
+        selectOrderForDispensing(pendingOrders[0].rxId);
+      }
+    }
+
+    // Select Order in Pharmacy Console
+    function selectOrderForDispensing(rxId) {
+      const order = appState.pharmacyQueue.find(o => o.rxId === rxId);
+      if (!order) return;
+
+      appState.currentDispenseOrder = order;
+
+      document.getElementById('dispenseRxTitle').textContent = `Order ${order.rxId} - ${order.medicineName}`;
+      document.getElementById('dispensePatientId').textContent = `#${order.patientId}`;
+      document.getElementById('dispensePatientName').textContent = order.patientName;
+      document.getElementById('dispenseDoctor').textContent = order.doctor;
+      document.getElementById('dispenseDate').textContent = order.date;
+      document.getElementById('dispenseMedicineName').textContent = order.medicineName;
+      document.getElementById('dispenseMedicineDosage').textContent = order.dosage;
+
+      const medItem = appState.inventory.find(m => m.name.toLowerCase().includes(order.medicineName.toLowerCase().split(' ')[0]));
+      const currentStock = medItem ? medItem.stock : 100;
+      const updatedBalance = currentStock - order.qty;
+
+      document.getElementById('dispenseCurrentStock').textContent = `${currentStock} units`;
+      document.getElementById('dispenseRequiredQty').textContent = `- ${order.qty} units`;
+      document.getElementById('dispenseUpdatedBalance').textContent = `${Math.max(0, updatedBalance)} units`;
+
+      const statusBadge = document.getElementById('dispenseStatusBadge');
+      if (order.status === 'ACCEPTED') {
+        statusBadge.textContent = 'Order Accepted (Ready to Dispense)';
+        statusBadge.className = 'px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs';
+      } else {
+        statusBadge.textContent = 'Pending Acceptance';
+        statusBadge.className = 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs';
+      }
+    }
+
+    // Pharmacy Step 1: Accept Prescription
+    function handleAcceptRx() {
+      if (!appState.currentDispenseOrder) return;
+      appState.currentDispenseOrder.status = 'ACCEPTED';
+      renderPharmacyQueue();
+      selectOrderForDispensing(appState.currentDispenseOrder.rxId);
+
+      const p = appState.patients[appState.currentDispenseOrder.patientId];
+      if (p) {
+        sendPatientNotification(p.phone, `Pharmacy Update: Your prescription has been accepted at Dispensary Counter 1. Staff are preparing your medicine now.`);
+      }
+
+      showToast("Order Accepted", `Prescription locked for fulfillment. Patient notified.`);
+    }
+
+    // Pharmacy Step 2: Confirm Dispensing (Slide 10 Atomic Deduction)
+    function handleConfirmDispense() {
+      const order = appState.currentDispenseOrder;
+      if (!order) return;
+
+      const medItem = appState.inventory.find(m => m.name.toLowerCase().includes(order.medicineName.toLowerCase().split(' ')[0]));
+      if (medItem) {
+        medItem.stock = Math.max(0, medItem.stock - order.qty);
+      }
+
+      order.status = 'DISPENSED';
+      appState.medicinesDispensedToday += order.qty;
+
+      // Update log
+      const auditLog = document.getElementById('dispenseAuditLog');
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const newEntry = document.createElement('div');
+      newEntry.className = 'flex justify-between p-2 rounded bg-emerald-50 border border-emerald-100 text-emerald-900';
+      newEntry.innerHTML = `<span>${order.medicineName} (${order.qty} units) issued to #${order.patientId}</span><span class="font-mono text-emerald-700">${timeStr}</span>`;
+      auditLog.prepend(newEntry);
+
+      // Notify Patient
+      const p = appState.patients[order.patientId];
+      if (p) {
+        sendPatientNotification(p.phone, `Medicine Ready for Collection: Your order (${order.medicineName}) is packed and ready at Dispensary Counter 1. Please collect.`);
+      }
+
+      renderPharmacyQueue();
+      renderInventoryTable();
+      updateHeaderCounters();
+
+      showToast("Medicine Dispensed", `Stock deducted automatically. Dispensing ledger updated.`);
+      appState.currentDispenseOrder = null;
+    }
+
+    // Pharmacy Step 2b: Mark Out of Stock
+    function handleMarkOutOfStock() {
+      const order = appState.currentDispenseOrder;
+      if (!order) return;
+
+      order.status = 'OUT_OF_STOCK';
+      const p = appState.patients[order.patientId];
+      if (p) {
+        sendPatientNotification(p.phone, `Medicine Unavailable Notice: ${order.medicineName} is temporarily out of stock. Please consult hospital pharmacy helpline or collect from District Depot.`);
+      }
+
+      renderPharmacyQueue();
+      showToast("Marked Out of Stock", "Item flagged as unavailable and patient notified.");
+    }
+
+    // Render Live Stock Ledger Table
+    function renderInventoryTable() {
+      const tbody = document.getElementById('inventoryTableBody');
+      tbody.innerHTML = '';
+
+      let totalRemaining = 0;
+      let outOfStockCount = 0;
+
+      appState.inventory.forEach(item => {
+        totalRemaining += item.stock;
+        if (item.stock === 0) outOfStockCount++;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+
+        let statusPill = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">In Stock</span>`;
+        if (item.stock === 0) {
+          statusPill = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Out of Stock</span>`;
+        } else if (item.stock <= item.minStock) {
+          statusPill = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold animate-pulse">Low Stock Alert</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <span class="font-bold text-slate-800 block">${item.name}</span>
+            <span class="text-[10px] text-slate-400 font-mono">${item.id}</span>
+          </td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${item.batch}</td>
+          <td class="py-2.5 px-3">
+            <span class="font-mono font-extrabold text-sm ${item.stock <= item.minStock ? 'text-rose-600' : 'text-slate-800'}">${item.stock}</span>
+            <span class="text-[10px] text-slate-500">${item.unit}</span>
+          </td>
+          <td class="py-2.5 px-3">${statusPill}</td>
+          <td class="py-2.5 px-3">
+            <button onclick="quickReplenish('${item.id}')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 text-[11px] font-semibold border border-slate-200 transition">
+              + Restock
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('statRemainingStock').textContent = `${totalRemaining} Units`;
+      document.getElementById('statOutOfStock').textContent = `${outOfStockCount} Items`;
+      document.getElementById('statMedicinesIssued').textContent = `${appState.medicinesDispensedToday} Units`;
+    }
+
+    function quickReplenish(itemId) {
+      const item = appState.inventory.find(i => i.id === itemId);
+      if (item) {
+        item.stock += 50;
+        renderInventoryTable();
+        showToast("Stock Restocked", `Added 50 units to ${item.name}.`);
+      }
+    }
+
+    // OCR Stock paper/invoice Processing (Slide 11)
+    function loadSampleInvoice(type) {
+      const table = document.getElementById('ocrExtractedItemsTable');
+      if (type === 'depot') {
+        document.getElementById('ocrInvoiceRef').textContent = '#GMD-2026-89';
+        document.getElementById('ocrSupplier').textContent = 'State Medical Depot';
+        table.innerHTML = `
+          <tr>
+            <td class="py-2 px-3 font-medium">Paracetamol 500 mg (Tab)</td>
+            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-mono font-bold text-[11px]">PARACETAMOL_500MG</span></td>
+            <td class="py-2 px-3 font-mono">#PCM-991</td>
+            <td class="py-2 px-3 font-bold text-emerald-600">+ 100 units</td>
+            <td class="py-2 px-3 font-mono">12/2027</td>
+          </tr>
+          <tr>
+            <td class="py-2 px-3 font-medium">Amoxicillin Cap 500</td>
+            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-mono font-bold text-[11px]">AMOXICILLIN_500MG</span></td>
+            <td class="py-2 px-3 font-mono">#AMX-442</td>
+            <td class="py-2 px-3 font-bold text-emerald-600">+ 50 units</td>
+            <td class="py-2 px-3 font-mono">08/2027</td>
+          </tr>
+        `;
+      } else {
+        document.getElementById('ocrInvoiceRef').textContent = '#DSO-401';
+        document.getElementById('ocrSupplier').textContent = 'District Health Warehouse';
+        table.innerHTML = `
+          <tr>
+            <td class="py-2 px-3 font-medium">Cetirizine Tab 10mg</td>
+            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-mono font-bold text-[11px]">CETIRIZINE_10MG</span></td>
+            <td class="py-2 px-3 font-mono">#CTZ-109</td>
+            <td class="py-2 px-3 font-bold text-emerald-600">+ 80 units</td>
+            <td class="py-2 px-3 font-mono">05/2028</td>
+          </tr>
+          <tr>
+            <td class="py-2 px-3 font-medium">Metformin 500</td>
+            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-mono font-bold text-[11px]">METFORMIN_500MG</span></td>
+            <td class="py-2 px-3 font-mono">#MET-502</td>
+            <td class="py-2 px-3 font-bold text-emerald-600">+ 100 units</td>
+            <td class="py-2 px-3 font-mono">11/2028</td>
+          </tr>
+        `;
+      }
+      showToast("Invoice Selected", "Stock paper/invoice template loaded.");
+    }
+
+    function runOcrExtraction() {
+      const btn = document.getElementById('btnRunOcr');
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing PaddleOCR & Sentence Transformer...`;
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Run AI OCR & Extraction Pipeline`;
+        btn.disabled = false;
+        document.getElementById('ocrStatusBadge').textContent = 'Extraction Complete (98.4% Confidence)';
+        document.getElementById('ocrStatusBadge').className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-bold';
+        showToast("OCR Extraction Complete", "Stock paper/invoice data extracted and medicine names matched.");
+      }, 900);
+    }
+
+    function commitOcrStockUpdate() {
+      // Add stock quantities from invoice
+      const pcm = appState.inventory.find(i => i.id === 'PARACETAMOL_500MG');
+      if (pcm) pcm.stock += 100;
+      const amx = appState.inventory.find(i => i.id === 'AMOXICILLIN_500MG');
+      if (amx) amx.stock += 50;
+
+      document.getElementById('ocrVerifiedStatus').textContent = 'Verified & Committed';
+      document.getElementById('ocrVerifiedStatus').className = 'font-bold text-emerald-600';
+
+      renderInventoryTable();
+      showToast("Inventory Updated", "Stock paper/invoice successfully validated and added to central database.");
+    }
+
+    // AI Model 1 Modal Functionality
+    function openAiStructuringModal() {
+      document.getElementById('aiNoteModal').classList.remove('hidden');
+      document.getElementById('aiNoteModal').classList.add('flex');
+    }
+    function closeAiStructuringModal() {
+      document.getElementById('aiNoteModal').classList.remove('flex');
+      document.getElementById('aiNoteModal').classList.add('hidden');
+    }
+    function applyAiStructuring() {
+      document.getElementById('rxMedicine').value = 'Paracetamol 500 mg';
+      document.getElementById('rxDosage').value = '500 mg';
+      document.getElementById('rxFrequency').value = '1-0-1 (Twice daily after food)';
+      document.getElementById('rxDays').value = '5';
+      updateCalculatedQuantity();
+      closeAiStructuringModal();
+      showToast("AI Structuring Complete", "Unstructured notes converted to validated prescription fields.");
+    }
+
+    // Simulate NFC Card Tap
+    function simulateNfcTap() {
+      showToast("NFC Tap Detected (13.56MHz)", "Patient #482901 recognized at Doctor Station.");
+      switchTab('doctor');
+      selectPatient('482901');
+    }
+
+    function simulateCustomerWalkIn() {
+      showToast("Barcode Scanned", "Patient card #482901 scanned at Dispensary.");
+      selectOrderForDispensing('RX-901');
+    }
+
+    // Generate New Patient
+    function handleGenerateNewPatient(e) {
+      e.preventDefault();
+      const newId = String(Math.floor(100000 + Math.random() * 900000));
+      const name = document.getElementById('genName').value;
+      const age = document.getElementById('genAge').value;
+      const gender = document.getElementById('genGender').value;
+      const phone = document.getElementById('genPhone').value;
+      const allergies = document.getElementById('genAllergies').value;
+
+      appState.patients[newId] = {
+        id: newId,
+        name: name,
+        ageGender: `${age} Years / ${gender}`,
+        phone: phone,
+        allergies: allergies,
+        history: 'New Patient Record Opened'
+      };
+
+      selectPatient(newId);
+      showToast("Card Issued", `Patient ID #${newId} created with QR & NFC binding.`);
+    }
+
+    // Patient Smartphone Modal & Notification Dispatcher (Slide 14)
+    function togglePhoneModal() {
+      const modal = document.getElementById('phoneModal');
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+      }
+    }
+
+    function sendPatientNotification(phone, messageText) {
+      const chatContainer = document.getElementById('phoneChatMessages');
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 space-y-1 animate-fade-in';
+      bubble.innerHTML = `
+        <span class="text-[9px] font-bold text-teal-700 block">GOVT HEALTH DISPENSARY</span>
+        <p class="text-slate-800 text-[11px]">${messageText}</p>
+        <span class="text-[9px] text-slate-400 block text-right">${timeStr}</span>
+      `;
+      chatContainer.appendChild(bubble);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      // Pulse badge
+      const badge = document.getElementById('notifBadge');
+      badge.classList.remove('hidden');
+    }
+
+    // Update Header Numbers
+    function updateHeaderCounters() {
+      document.getElementById('headerPatientCount').textContent = appState.patientCount;
+      document.getElementById('headerRxCount').textContent = appState.rxCount;
+      document.getElementById('docPatientSeenCounter').textContent = appState.patientCount;
+      document.getElementById('docRxIssuedCounter').textContent = appState.rxCount;
+      document.getElementById('pharmacyDispensedCounter').textContent = `${appState.medicinesDispensedToday} units`;
+    }
+
+    // Toast notifications
+    function showToast(title, message) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+
+      toast.classList.remove('translate-x-96', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        hideToast();
+      }, 4000);
+    }
+    function hideToast() {
+      const toast = document.getElementById('toastNotification');
+      toast.classList.add('translate-x-96', 'opacity-0', 'pointer-events-none');
+    }
+
+    function resetDemoData() {
+      location.reload();
+    }
+  </script>
+</body>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  }
+</script>
+</html>

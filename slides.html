@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Enabled Healthcare Management and Pharmacy Inventory System - Slide Deck</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mednavy: '#0F2137',
+            medblue: '#0E7490',
+            accentcyan: '#0284C7',
+            medteal: '#0D9488',
+            medgreen: '#10B981',
+            medslate: '#F8FAFC',
+            cardborder: '#E2E8F0'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0B1523;
+    }
+    .slide-aspect {
+      aspect-ratio: 16 / 9;
+    }
+    .slide-page {
+      display: none;
+    }
+    .slide-page.active {
+      display: flex;
+    }
+    @media print {
+      body {
+        background-color: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .slide-page {
+        display: flex !important;
+        page-break-after: always;
+        margin-bottom: 2rem;
+      }
+      .slide-container {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col items-center justify-between p-2 md:p-6 select-none">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full max-w-7xl flex flex-wrap items-center justify-between bg-slate-900/80 backdrop-blur border border-slate-800 rounded-xl px-5 py-3 mb-4 shadow-xl no-print text-white">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-lg bg-teal-600 flex items-center justify-center font-bold text-white shadow-lg shadow-teal-500/20">
+        <i class="fa-solid fa-notes-medical text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-sm md:text-base font-bold text-slate-100 tracking-tight">AI-Enabled Healthcare Management & Pharmacy System</h1>
+        <p class="text-xs text-teal-400">16-Slide Professional Hackathon Presentation</p>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex items-center space-x-2 mt-2 md:mt-0">
+      <button onclick="prevSlide()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition flex items-center gap-1">
+        <i class="fa-solid fa-chevron-left text-xs"></i> Prev
+      </button>
+
+      <div class="flex items-center px-3 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-mono font-semibold text-teal-400">
+        Slide <span id="currentSlideNum" class="mx-1 text-white font-bold">1</span> of 16
+      </div>
+
+      <button onclick="nextSlide()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold text-white transition flex items-center gap-1 shadow-md shadow-teal-700/30">
+        Next <i class="fa-solid fa-chevron-right text-xs"></i>
+      </button>
+
+      <button onclick="toggleFullscreen()" title="Toggle Fullscreen" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs transition">
+        <i class="fa-solid fa-expand"></i>
+      </button>
+
+      <button onclick="window.print()" title="Print / Save PDF" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition flex items-center gap-1">
+        <i class="fa-solid fa-file-pdf text-rose-400"></i> PDF
+      </button>
+
+      <a href="Healthcare_Management_Pharmacy_Inventory_Presentation.pptx" download class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white transition flex items-center gap-1 shadow-md shadow-cyan-600/30">
+        <i class="fa-solid fa-download"></i> PPTX
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Slide Presentation Frame -->
+  <main id="presentationContainer" class="w-full max-w-7xl relative shadow-2xl rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
+
+    <!-- ==================== SLIDE 1 ==================== -->
+    <section class="slide-page active w-full slide-aspect bg-[#0F2137] text-white flex-col justify-between p-8 md:p-12 relative overflow-hidden" data-slide="1">
+      <div class="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-20 -top-20 w-96 h-96 rounded-full bg-teal-500/10 blur-3xl pointer-events-none"></div>
+
+      <!-- Top Header -->
+      <div class="flex justify-between items-center z-10">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-bold tracking-wider uppercase">
+          <i class="fa-solid fa-award"></i> Hackathon Presentation Deck
+        </span>
+        <span class="px-3 py-1 rounded-md bg-white/10 text-xs font-mono font-semibold text-slate-300">01 / 16</span>
+      </div>
+
+      <!-- Main Title Content -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto z-10">
+        <div class="md:col-span-8 flex flex-col justify-center">
+          <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
+            AI-Enabled Healthcare Management & Pharmacy Inventory System
+          </h1>
+          <p class="text-base md:text-lg text-cyan-300 font-medium leading-relaxed mb-4">
+            RFID/QR-based patient identification, digital prescriptions, pharmacy synchronization, OCR inventory processing, and predictive stock analytics.
+          </p>
+          <p class="text-sm md:text-base text-slate-300 font-normal italic border-l-2 border-teal-400 pl-3">
+            A connected platform for patients, doctors, pharmacists, prescriptions, notifications, and medicine inventory.
+          </p>
+        </div>
+
+        <!-- Ecosystem Illustration Card -->
+        <div class="md:col-span-4 bg-slate-800/80 border border-slate-700/80 rounded-xl p-5 shadow-xl flex flex-col justify-between">
+          <div class="text-xs font-bold uppercase tracking-wider text-teal-400 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-network-wired"></i> Ecosystem Pillars
+          </div>
+          <div class="space-y-2.5 text-xs text-slate-300">
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/60 border border-slate-700/50">
+              <i class="fa-solid fa-id-card text-cyan-400 w-4"></i> <span><strong>Patient ID:</strong> 6-Digit QR & RFID/NFC</span>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/60 border border-slate-700/50">
+              <i class="fa-solid fa-user-doctor text-teal-400 w-4"></i> <span><strong>Doctor Station:</strong> Digital Rx & Live Counter</span>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/60 border border-slate-700/50">
+              <i class="fa-solid fa-prescription-bottle-medical text-emerald-400 w-4"></i> <span><strong>Pharmacy:</strong> Instant Sync & Dispensing</span>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/60 border border-slate-700/50">
+              <i class="fa-solid fa-file-invoice text-amber-400 w-4"></i> <span><strong>OCR Ingestion:</strong> Stock paper/invoice</span>
+            </div>
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/60 border border-slate-700/50">
+              <i class="fa-solid fa-chart-line text-purple-400 w-4"></i> <span><strong>AI Analytics:</strong> Shortage Forecasts</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Placeholders Footer -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 grid grid-cols-2 md:grid-cols-4 gap-4 z-10 text-xs">
+        <div>
+          <span class="text-slate-400 block font-medium">Team Name:</span>
+          <span class="text-teal-300 font-bold">[Team Name]</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block font-medium">Hackathon:</span>
+          <span class="text-teal-300 font-bold">[Hackathon Name]</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block font-medium">College / Institution:</span>
+          <span class="text-teal-300 font-bold">[College Name]</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block font-medium">Team Members:</span>
+          <span class="text-white font-semibold">[Member 1, 2, 3, 4]</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="2">
+      <!-- Header -->
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Context & Clinical Bottlenecks</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Current Healthcare Management Challenges</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">02 / 16</span>
+      </div>
+
+      <!-- Content -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Challenge summary callout -->
+        <div class="md:col-span-12 bg-cyan-50 border border-cyan-200 rounded-xl p-4 text-cyan-950 text-sm font-medium">
+          <i class="fa-solid fa-circle-info text-cyan-600 mr-2"></i> In many government hospitals and primary healthcare centres, patient registration, prescription management, medicine dispensing, and pharmacy stock monitoring still depend on manual entry and paper-based records.
+        </div>
+
+        <!-- Problems list -->
+        <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-2.5">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Identified Core Breakdowns</div>
+          <div class="flex items-start gap-2 text-xs md:text-sm text-slate-700">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <div><strong>Long patient waiting times</strong> at registration desks and pharmacy windows.</div>
+          </div>
+          <div class="flex items-start gap-2 text-xs md:text-sm text-slate-700">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <div><strong>Duplicate or incorrect patient records</strong> from repetitive manual paperwork.</div>
+          </div>
+          <div class="flex items-start gap-2 text-xs md:text-sm text-slate-700">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <div><strong>Difficulty tracking patient visits</strong> across multiple consultations and departments.</div>
+          </div>
+          <div class="flex items-start gap-2 text-xs md:text-sm text-slate-700">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <div><strong>Delays in prescription communication</strong> between consulting rooms and dispensary.</div>
+          </div>
+          <div class="flex items-start gap-2 text-xs md:text-sm text-slate-700">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <div><strong>Manual medicine stock updates</strong> causing inaccurate counts and unexpected stockouts.</div>
+          </div>
+          <div class="flex items-start gap-2 text-xs md:text-sm text-slate-700">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <div><strong>Errors in pharmacy inventory records</strong> due to handwriting misinterpretation.</div>
+          </div>
+          <div class="flex items-start gap-2 text-xs md:text-sm text-slate-700">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+            <div><strong>Manual data entry from medicine invoices and stock documents</strong> wasting critical staff hours.</div>
+          </div>
+        </div>
+
+        <!-- Visual representation -->
+        <div class="md:col-span-5 grid grid-cols-2 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center text-center justify-center shadow-sm">
+            <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-2"><i class="fa-solid fa-folder-open"></i></div>
+            <span class="text-xs font-bold text-slate-800">Paper Files & Folders</span>
+            <span class="text-[10px] text-slate-500 mt-1">Easily misplaced or degraded</span>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center text-center justify-center shadow-sm">
+            <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-2"><i class="fa-solid fa-users"></i></div>
+            <span class="text-xs font-bold text-slate-800">Congested Queues</span>
+            <span class="text-[10px] text-slate-500 mt-1">Manual intake bottlenecks</span>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center text-center justify-center shadow-sm">
+            <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-2"><i class="fa-solid fa-file-signature"></i></div>
+            <span class="text-xs font-bold text-slate-800">Handwritten Slips</span>
+            <span class="text-[10px] text-slate-500 mt-1">Decryption and dosage risks</span>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center text-center justify-center shadow-sm">
+            <div class="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-lg mb-2"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <span class="text-xs font-bold text-slate-800">Manual Stock Tallies</span>
+            <span class="text-[10px] text-slate-500 mt-1">Late detection of shortages</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2 flex justify-between">
+        <span>Target Setting: Public Healthcare Centers (PHCs), District Hospitals & Dispensaries</span>
+        <span>Goal: Complete end-to-end digital transformation</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="3">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Process Breakdown</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Current Manual Process & Bottlenecks</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">03 / 16</span>
+      </div>
+
+      <!-- 7 Steps Diagram -->
+      <div class="my-auto space-y-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm relative">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mb-2">1</span>
+            <h4 class="text-xs font-bold text-slate-900">Patient Registration</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Physical counter registry entry with manual demographic typing.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm relative">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mb-2">2</span>
+            <h4 class="text-xs font-bold text-slate-900">Paper-Based Record</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Physical slip or paper file generated for the patient to carry.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm relative">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mb-2">3</span>
+            <h4 class="text-xs font-bold text-slate-900">Doctor Writes Rx</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Consultation completed with handwritten prescription pad.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm relative">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mb-2">4</span>
+            <h4 class="text-xs font-bold text-slate-900">Rx Reaches Pharmacy Manually</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Patient transports paper slip to pharmacy queue.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm relative">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mb-2">5</span>
+            <h4 class="text-xs font-bold text-slate-900">Pharmacist Dispenses Medicine</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Pharmacist reads paper slip, locates stock on physical shelves.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm relative">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mb-2">6</span>
+            <h4 class="text-xs font-bold text-slate-900">Pharmacist Manually Updates Stock</h4>
+            <p class="text-[11px] text-slate-500 mt-1">Quantities deducted by hand in physical logbooks or spreadsheets.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm relative">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mb-2">7</span>
+            <h4 class="text-xs font-bold text-slate-900">Staff Count Daily Stats Manually</h4>
+            <p class="text-[11px] text-slate-500 mt-1">End-of-day tally of total patients and medicines dispensed.</p>
+          </div>
+        </div>
+
+        <!-- Pain Points Highlight Box -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation"></i> Critical Failure Points in Current Workflow
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs font-medium text-amber-900">
+            <div class="p-2 rounded bg-white/70 border border-amber-200/60"><strong>Delays:</strong> Multi-step physical queues</div>
+            <div class="p-2 rounded bg-white/70 border border-amber-200/60"><strong>Duplicate Entries:</strong> Redundant re-typing</div>
+            <div class="p-2 rounded bg-white/70 border border-amber-200/60"><strong>Communication Gaps:</strong> Zero pharmacy preview</div>
+            <div class="p-2 rounded bg-white/70 border border-amber-200/60"><strong>Inventory Errors:</strong> Unrecorded dispensing</div>
+            <div class="p-2 rounded bg-white/70 border border-amber-200/60"><strong>Limited Visibility:</strong> Doctors unaware of stock</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2">
+        Conclusion: Manual paper routing is the single greatest cause of administrative delays and inventory discrepancies.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="4">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">The Modern Blueprint</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Integrated Digital Healthcare Platform</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">04 / 16</span>
+      </div>
+
+      <!-- Core Description -->
+      <div class="bg-teal-50 border border-teal-200 rounded-xl p-3.5 text-teal-950 text-xs md:text-sm font-medium">
+        <i class="fa-solid fa-circle-check text-teal-600 mr-1.5"></i>
+        The system connects patient identification, doctor prescriptions, pharmacy dispensing, notifications, stock management, OCR, and predictive analytics in one platform.
+      </div>
+
+      <!-- 9 Main Modules (3x3 Grid) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-auto">
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-id-badge"></i> Module 1</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">Unique 6-Digit Patient ID Card</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Lightweight, collision-resistant identifier for lifetime health records.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-qrcode"></i> Module 2</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">QR Code & RFID/NFC Scanning</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Sub-second tap card identification at registration and clinics.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-stethoscope"></i> Module 3</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">Doctor Dashboard</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Digital prescription entry with formulary suggestions & validation.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-clinic-medical"></i> Module 4</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">Pharmacist Dashboard</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Incoming prescription queue, accept button & dispensing workflow.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-bolt"></i> Module 5</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">Digital Prescription Sharing</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Real-time prescription synchronization via WebSockets/Firebase.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-comment-sms"></i> Module 6</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">SMS & WhatsApp Alerts</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Automated dispatch of prescription details and pickup ready alerts.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-camera"></i> Module 7</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">OCR Stock Document Processing</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Extracts line items from physical Stock paper/invoices automatically.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-database"></i> Module 8</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">Real-Time Inventory Updates</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Instant deduction from available medicine stock upon dispensing.</p>
+        </div>
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-teal-400 transition">
+          <div class="text-teal-600 font-bold text-xs mb-1 flex items-center gap-1.5"><i class="fa-solid fa-brain"></i> Module 9</div>
+          <h4 class="font-bold text-xs md:text-sm text-slate-900">Low-Stock Prediction Alerts</h4>
+          <p class="text-[11px] text-slate-500 mt-1">Predictive ML models warn staff before critical medicine depletion.</p>
+        </div>
+      </div>
+
+      <!-- Central Database Ribbon -->
+      <div class="bg-slate-900 text-white rounded-xl py-2.5 px-4 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-bold text-cyan-400 uppercase tracking-wider">Unified Healthcare Cloud Database:</span>
+          <span class="text-slate-300">All 9 modules securely bound to a single source of truth.</span>
+        </div>
+        <span class="text-[10px] text-slate-400">REST APIs • WebSockets • ACID Transactions</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="5">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Patient Onboarding & Verification</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">6-Digit Patient ID with QR and RFID/NFC</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">05 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Details Column -->
+        <div class="md:col-span-6 space-y-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <h4 class="text-xs font-bold text-cyan-800 uppercase tracking-wider mb-2">Card Specifications & Architecture</h4>
+            <ul class="space-y-2 text-xs md:text-sm text-slate-700">
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check-circle text-teal-600 mt-0.5"></i>
+                <span><strong>Unique 6-Digit ID:</strong> Every patient receives a card with a unique 6-digit identifier (e.g. #482901).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check-circle text-teal-600 mt-0.5"></i>
+                <span><strong>Dual Physical Modality:</strong> The card includes both a high-contrast printed QR code and an embedded RFID/NFC chip.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check-circle text-teal-600 mt-0.5"></i>
+                <span><strong>Instant Retrieval:</strong> Staff scan the QR code or tap the RFID/NFC card to query the database immediately.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check-circle text-teal-600 mt-0.5"></i>
+                <span><strong>Doctor Access:</strong> The clinician instantly views patient history, past prescriptions, and allergy records.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Flow Diagram -->
+        <div class="md:col-span-6 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-diagram-project text-cyan-600"></i> Scanning & Lookup Sequence
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-2 rounded bg-slate-100 font-semibold text-slate-800 flex items-center justify-between">
+              <span>1. Patient Card</span>
+              <span class="text-[10px] text-slate-500 font-normal">Physical Card with QR & Chip</span>
+            </div>
+            <div class="text-center text-teal-600 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-cyan-50 border border-cyan-200 font-semibold text-cyan-900 flex items-center justify-between">
+              <span>2. QR Scanner or RFID/NFC Reader</span>
+              <span class="text-[10px] text-cyan-700 font-normal">Standard USB/Serial/Bluetooth Hardware</span>
+            </div>
+            <div class="text-center text-teal-600 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-teal-50 border border-teal-200 font-semibold text-teal-900 flex items-center justify-between">
+              <span>3. Patient ID Database</span>
+              <span class="text-[10px] text-teal-700 font-normal">Primary Key Lookup (&lt;100ms)</span>
+            </div>
+            <div class="text-center text-teal-600 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-100 font-semibold text-slate-800 flex items-center justify-between">
+              <span>4. Doctor Dashboard</span>
+              <span class="text-[10px] text-slate-500 font-normal">Authenticated Session UI</span>
+            </div>
+            <div class="text-center text-teal-600 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-emerald-50 border border-emerald-200 font-semibold text-emerald-900 flex items-center justify-between">
+              <span>5. Patient Details and Visit History</span>
+              <span class="text-[10px] text-emerald-700 font-normal">Clinical Continuity Ensured</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Critical Note Box -->
+      <div class="bg-cyan-900 text-white rounded-xl p-3.5 flex items-start gap-3 text-xs border border-cyan-700">
+        <i class="fa-solid fa-circle-exclamation text-cyan-300 text-base mt-0.5"></i>
+        <div>
+          <strong class="text-cyan-200 uppercase tracking-wide block mb-0.5">Technology Distinction Note:</strong>
+          RFID/NFC and QR scanning perform patient identification and database lookup. They do not require an AI model. They are robust, deterministic hardware protocols.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="6">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Clinical Data Capture</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Doctor Prescription Workflow</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">06 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Left: Fields Description -->
+        <div class="md:col-span-6 space-y-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs md:text-sm text-slate-700 mb-3">
+              The doctor scans the patient card and views patient details. The doctor enters prescription information into predefined structured fields:
+            </p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Patient ID</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Visit date</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Disease category / dept</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Medicine name</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Dosage</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Frequency</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Number of days</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200"><strong>• Total quantity</strong></div>
+              <div class="p-2 rounded bg-slate-50 border border-slate-200 col-span-2"><strong>• Follow-up date</strong></div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 font-medium">
+            <i class="fa-solid fa-shield-halved text-amber-600 mr-1.5"></i>
+            <strong>Integrity Safeguard:</strong> The system records a patient visit only after the doctor confirms the entry. This helps prevent incomplete or fake records.
+          </div>
+        </div>
+
+        <!-- Right: Doctor Dashboard Mockup -->
+        <div class="md:col-span-6 bg-slate-900 text-white rounded-xl p-4 shadow-xl border border-slate-800 flex flex-col justify-between text-xs">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-3">
+            <span class="font-bold text-cyan-400 flex items-center gap-1.5"><i class="fa-solid fa-laptop-medical"></i> Doctor Station Mockup</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">Online • Dr. Sharma</span>
+          </div>
+
+          <!-- Mockup Form -->
+          <div class="space-y-2 text-slate-300">
+            <div class="flex justify-between bg-slate-800/80 p-2 rounded">
+              <span class="text-slate-400">Scanned Patient:</span>
+              <span class="font-bold text-white">#482901 - Ramesh Kumar (45M)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-slate-800/60 p-2 rounded">
+                <span class="text-[10px] text-slate-400 block">Department:</span>
+                <span class="font-semibold text-slate-200">General Medicine</span>
+              </div>
+              <div class="bg-slate-800/60 p-2 rounded">
+                <span class="text-[10px] text-slate-400 block">Diagnosis:</span>
+                <span class="font-semibold text-slate-200">Acute Bronchitis</span>
+              </div>
+            </div>
+            <div class="bg-slate-800/60 p-2 rounded">
+              <span class="text-[10px] text-slate-400 block">Prescription:</span>
+              <span class="font-semibold text-teal-300">Amoxicillin 500mg (1-0-1 | 5 days | Qty: 10)</span>
+            </div>
+          </div>
+
+          <!-- Actions & Counters -->
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] text-slate-400 block">Consulted Today</span>
+              <span class="text-lg font-bold text-cyan-400">38 Patients</span>
+            </div>
+            <button class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-700/30">
+              <i class="fa-solid fa-lock"></i> Confirm & Send to Pharmacy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2">
+        Clinical Responsibility: The consulting doctor retains 100% medical authority over drug selection and dosage.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="7">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Real-Time Operational Metrics</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Automatic Daily Count Tracking</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">07 / 16</span>
+      </div>
+
+      <div class="my-auto space-y-6">
+        <!-- Content explanation -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-xs md:text-sm text-slate-700 space-y-2">
+          <p>• <strong>Sequential Increments:</strong> Each confirmed patient record updates the daily patient count automatically (increasing from 1 to 2, 2 to 3, and so on without manual recounts).</p>
+          <p>• <strong>Prescription Tracking:</strong> Each confirmed prescription also adds to the daily prescription count instantly on the administrative ledger.</p>
+          <p>• <strong>Hospital Governance:</strong> Healthcare administrators use the live count for daily reporting, resource allocation, and real-time patient-flow monitoring.</p>
+        </div>
+
+        <!-- Dashboard Visual -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white border-2 border-cyan-600/30 rounded-xl p-4 shadow-sm text-center">
+            <span class="text-xs font-bold text-cyan-700 uppercase tracking-wider block">Today's Patient Count</span>
+            <span class="text-4xl md:text-5xl font-extrabold text-slate-900 my-2 block">142</span>
+            <span class="text-[11px] text-slate-500">Live verified visits</span>
+          </div>
+          <div class="bg-white border-2 border-teal-600/30 rounded-xl p-4 shadow-sm text-center">
+            <span class="text-xs font-bold text-teal-700 uppercase tracking-wider block">Today's Prescriptions</span>
+            <span class="text-4xl md:text-5xl font-extrabold text-slate-900 my-2 block">138</span>
+            <span class="text-[11px] text-slate-500">Digitally committed</span>
+          </div>
+          <div class="bg-white border-2 border-emerald-600/30 rounded-xl p-4 shadow-sm text-center">
+            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Confirmed Visits</span>
+            <span class="text-4xl md:text-5xl font-extrabold text-slate-900 my-2 block">138</span>
+            <span class="text-[11px] text-slate-500">Doctor signed & logged</span>
+          </div>
+          <div class="bg-white border-2 border-amber-500/30 rounded-xl p-4 shadow-sm text-center">
+            <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Pending Pharmacy Req</span>
+            <span class="text-4xl md:text-5xl font-extrabold text-amber-600 my-2 block">14</span>
+            <span class="text-[11px] text-slate-500">Awaiting dispensing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2 flex justify-between">
+        <span>Eliminates all end-of-day register recount errors</span>
+        <span>Audit compliant for state health reporting</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="8">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Inter-Departmental Communication</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Doctor to Pharmacist Prescription Sharing</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">08 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Flow Diagram -->
+        <div class="md:col-span-6 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrows-split-up-and-left text-teal-600"></i> Synchronization Flow
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 rounded bg-slate-100 font-semibold text-slate-800">Doctor enters prescription</div>
+            <div class="text-center text-teal-600 font-bold text-xs"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-cyan-50 border border-cyan-200 font-semibold text-cyan-900">Doctor confirms prescription</div>
+            <div class="text-center text-teal-600 font-bold text-xs"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-teal-50 border border-teal-200 font-semibold text-teal-900">Backend API and database</div>
+            <div class="text-center text-teal-600 font-bold text-xs"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-indigo-50 border border-indigo-200 font-semibold text-indigo-900">Real-time synchronization through WebSockets or Firebase</div>
+            <div class="text-center text-teal-600 font-bold text-xs"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-emerald-50 border border-emerald-200 font-semibold text-emerald-900">Pharmacist dashboard</div>
+            <div class="text-center text-teal-600 font-bold text-xs"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 text-white font-semibold">Prescription appears for pharmacist review</div>
+          </div>
+        </div>
+
+        <!-- Content Details -->
+        <div class="md:col-span-6 space-y-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3 text-xs md:text-sm text-slate-700">
+            <h4 class="text-xs font-bold text-cyan-800 uppercase tracking-wider">Zero-Latency Prescription Dispatch</h4>
+            <p>• <strong>Instant Dispatch:</strong> Once the doctor confirms a prescription, the system automatically shares it with the pharmacist dashboard.</p>
+            <p>• <strong>Eliminates Re-entry:</strong> The pharmacist receives the verified prescription without re-entering the information or deciphering handwriting.</p>
+            <p>• <strong>Advance Preparation:</strong> The pharmacist can review the medicine list before dispensing, enabling faster queue turnover.</p>
+          </div>
+
+          <div class="bg-cyan-900 text-white rounded-xl p-3.5 flex items-start gap-3 text-xs border border-cyan-700">
+            <i class="fa-solid fa-circle-exclamation text-cyan-300 text-base mt-0.5"></i>
+            <div>
+              <strong class="text-cyan-200 uppercase tracking-wide block mb-0.5">Technology Distinction Note:</strong>
+              Real-time synchronization uses backend APIs, databases, and WebSockets. It does not require an AI model. It operates as an ultra-fast event-driven software pipeline.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2">
+        Benchmark: Prescription latency from doctor confirmation to pharmacy arrival &lt; 250 milliseconds.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="9">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Dispensary Operations</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Pharmacy Confirmation & Dispensing Workflow</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">09 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Steps List -->
+        <div class="md:col-span-6 bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2.5 text-xs md:text-sm text-slate-700">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">When the patient visits the pharmacy:</div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs flex items-center justify-center mt-0.5">1</span>
+            <span>The pharmacist scans the patient card or enters the last 6-digit ID.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs flex items-center justify-center mt-0.5">2</span>
+            <span>The prescription details appear immediately on the pharmacist dashboard.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs flex items-center justify-center mt-0.5">3</span>
+            <span>The pharmacist clicks <strong>“Accept”</strong> to confirm they received the prescription.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs flex items-center justify-center mt-0.5">4</span>
+            <span>The pharmacist checks medicine availability on physical shelves.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs flex items-center justify-center mt-0.5">5</span>
+            <span>If medicine is unavailable, the pharmacist selects an <strong>“Out of Stock”</strong> option.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs flex items-center justify-center mt-0.5">6</span>
+            <span>After issuing medicine, the pharmacist confirms dispensing.</span>
+          </div>
+        </div>
+
+        <!-- Flow Diagram -->
+        <div class="md:col-span-6 bg-slate-900 text-white rounded-xl p-4 shadow-xl border border-slate-800 flex flex-col justify-center">
+          <div class="text-xs font-bold text-teal-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-code-branch"></i> Dispensing Decision Flowchart
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 rounded bg-slate-800 text-center font-semibold">Patient ID Scan</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-800 text-center font-semibold">Prescription Display</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-cyan-900/60 border border-cyan-500 text-cyan-300 text-center font-bold">Accept Prescription</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-800 text-center font-semibold">Check Medicine Availability</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-2 rounded bg-emerald-900/50 border border-emerald-500 text-emerald-300 text-center font-semibold">Dispense Medicine</div>
+              <div class="p-2 rounded bg-rose-900/50 border border-rose-500 text-rose-300 text-center font-semibold">Mark Out of Stock</div>
+            </div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-emerald-600 text-white text-center font-bold shadow-md">Confirm Dispensing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2">
+        Controlled Dispensing: Only registered pharmacists can confirm release of scheduled prescription drugs.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="10">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Inventory Ledger Automation</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Real-Time Stock and Dispensing Count</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">10 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Explanations & Concrete Example -->
+        <div class="md:col-span-6 space-y-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2 text-xs md:text-sm text-slate-700">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">After Pharmacist Confirmation:</div>
+            <p>• Medicine quantity <strong>automatically decreases</strong> from available stock.</p>
+            <p>• Daily dispensing count <strong>automatically increases</strong>.</p>
+            <p>• The system records which medicine was issued to which patient ID.</p>
+            <p>• The pharmacist can view remaining stock balances at any moment.</p>
+            <p>• The system immediately flags unavailable medicines.</p>
+          </div>
+
+          <!-- Concrete Visual Example Box -->
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-4">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800 block mb-1">Live Medicine Inventory Example</span>
+            <div class="text-sm font-bold text-teal-950 mb-2">Paracetamol 500 mg</div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 rounded bg-white border border-teal-200">
+                <span class="text-slate-500 block text-[10px]">Available Stock</span>
+                <span class="font-extrabold text-slate-800 text-base">100</span>
+              </div>
+              <div class="p-2 rounded bg-white border border-teal-200">
+                <span class="text-slate-500 block text-[10px]">Dispensed</span>
+                <span class="font-extrabold text-rose-600 text-base">- 2</span>
+              </div>
+              <div class="p-2 rounded bg-teal-600 text-white font-bold">
+                <span class="text-teal-200 block text-[10px]">Updated Stock</span>
+                <span class="font-extrabold text-white text-base">98</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Dashboard Style Illustration -->
+        <div class="md:col-span-6 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-pie text-cyan-600"></i> Pharmacy Console Overview
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <span class="font-medium text-slate-700"><i class="fa-solid fa-box text-teal-600 mr-1.5"></i> Total Medicines Issued Today:</span>
+              <span class="font-extrabold text-slate-900 text-sm">486 Units</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <span class="font-medium text-slate-700"><i class="fa-solid fa-warehouse text-cyan-600 mr-1.5"></i> Remaining Formulary Stock:</span>
+              <span class="font-extrabold text-slate-900 text-sm">12,450 Units</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-rose-50 border border-rose-200">
+              <span class="font-medium text-rose-800"><i class="fa-solid fa-circle-exclamation text-rose-600 mr-1.5"></i> Out-of-Stock Medicines:</span>
+              <span class="font-extrabold text-rose-700 text-sm">3 Items</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-amber-50 border border-amber-200">
+              <span class="font-medium text-amber-800"><i class="fa-solid fa-clock text-amber-600 mr-1.5"></i> Pending Prescriptions:</span>
+              <span class="font-extrabold text-amber-700 text-sm">5 Orders</span>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-2 text-center">Sync Status: Continuous PostgreSQL Database Lock Verification</div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2">
+        Zero discrepancies between physical box count and digital ledger balance.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="11">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Supply Ingestion & Document Vision</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">AI OCR for Government Stock Documents</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">11 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Left: Upload & Extraction Targets -->
+        <div class="md:col-span-6 space-y-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2 text-xs md:text-sm text-slate-700">
+            <p>The pharmacist takes a photo of a physical <strong>Stock paper/invoice</strong> and uploads it to the web application.</p>
+            <p class="text-xs text-teal-700 font-semibold">OCR Models: PaddleOCR, Tesseract OCR, Google Cloud Vision API, or AWS Textract.</p>
+            <div class="border-t border-slate-100 pt-2">
+              <span class="text-xs font-bold text-slate-600 block mb-1">Target Fields Extracted:</span>
+              <div class="grid grid-cols-2 gap-1.5 text-xs">
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Medicine name</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Batch number</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Quantity received</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Expiry date</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Invoice date</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Supplier details</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200 col-span-2">• Stock received & batch logs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Pipeline Diagram -->
+        <div class="md:col-span-6 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-file-invoice text-teal-600"></i> Stock Document Ingestion Pipeline
+          </div>
+          <div class="space-y-1 text-xs">
+            <div class="p-1.5 rounded bg-amber-50 border border-amber-200 font-bold text-amber-900 text-center">Stock paper/invoice</div>
+            <div class="text-center text-teal-600 font-bold text-[10px]"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-1.5 rounded bg-slate-100 font-semibold text-center">Photo Upload</div>
+            <div class="text-center text-teal-600 font-bold text-[10px]"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-1.5 rounded bg-cyan-50 border border-cyan-200 font-semibold text-cyan-900 text-center">OCR Model</div>
+            <div class="text-center text-teal-600 font-bold text-[10px]"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-1.5 rounded bg-teal-50 border border-teal-200 font-semibold text-teal-900 text-center">Text and Table Extraction</div>
+            <div class="text-center text-teal-600 font-bold text-[10px]"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-1.5 rounded bg-indigo-50 border border-indigo-200 font-semibold text-indigo-900 text-center">Medicine Name Matching</div>
+            <div class="text-center text-teal-600 font-bold text-[10px]"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-1.5 rounded bg-amber-100 border border-amber-300 font-bold text-amber-950 text-center">Pharmacist Verification</div>
+            <div class="text-center text-teal-600 font-bold text-[10px]"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-1.5 rounded bg-emerald-600 text-white font-bold text-center">Inventory Database Update</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mandatory Note -->
+      <div class="bg-cyan-900 text-white rounded-xl p-3.5 flex items-start gap-3 text-xs border border-cyan-700">
+        <i class="fa-solid fa-user-shield text-cyan-300 text-base mt-0.5"></i>
+        <div>
+          <strong class="text-cyan-200 uppercase tracking-wide block mb-0.5">Human-in-the-Loop Validation Note:</strong>
+          The pharmacist verifies extracted values before confirming the stock update. This ensures imperfect paper scans or damaged ink prints never corrupt official hospital inventory.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="12">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Artificial Intelligence Architecture (Part 1)</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Prescription Structuring and Medicine Name Matching</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">12 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+        <!-- Section 1: AI Model 1 -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px] uppercase tracking-wider">AI Model 1</span>
+            <h3 class="text-base font-bold text-slate-900 mt-1 mb-2">AI-Based Prescription Processing</h3>
+            <p class="text-xs text-slate-600 mb-3">
+              Use an <strong>LLM with structured output</strong> when prescription information is entered as free text or unstructured notes.
+            </p>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1 mb-3">
+              <span class="font-bold text-slate-700 block text-[11px]">Extracted Structured Attributes:</span>
+              <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-600">
+                <span>• Patient ID</span>
+                <span>• Medicine name</span>
+                <span>• Dosage</span>
+                <span>• Frequency</span>
+                <span>• Duration</span>
+                <span>• Quantity</span>
+                <span class="col-span-2">• Follow-up date</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-teal-50 border border-teal-200 text-xs font-semibold text-teal-900 flex items-center justify-between">
+            <span>Doctor Prescription</span>
+            <i class="fa-solid fa-arrow-right text-teal-600"></i>
+            <span>LLM Structured Extraction</span>
+            <i class="fa-solid fa-arrow-right text-teal-600"></i>
+            <span>Pharmacist Dashboard</span>
+          </div>
+        </div>
+
+        <!-- Section 2: AI Model 2 -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold text-[10px] uppercase tracking-wider">AI Model 2</span>
+            <h3 class="text-base font-bold text-slate-900 mt-1 mb-2">AI-Based Medicine Name Matching</h3>
+            <p class="text-xs text-slate-600 mb-3">
+              Use a <strong>Sentence Transformer</strong> or embedding model to match OCR or prescription medicine names with the pharmacy database.
+            </p>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs mb-3">
+              <span class="font-bold text-slate-700 block text-[11px] mb-1">Fuzzy Semantic Normalization:</span>
+              <p class="text-slate-600 text-[11px]">Handles alternate manufacturer spellings, abbreviations, and minor typos in supplier documentation.</p>
+            </div>
+          </div>
+
+          <!-- Matching Example -->
+          <div class="p-3 rounded-lg bg-cyan-50 border border-cyan-200 text-xs text-cyan-950 space-y-1.5">
+            <span class="font-bold uppercase tracking-wider text-[10px] text-cyan-800 block">Resolution Example:</span>
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="bg-white px-2 py-1 rounded border border-cyan-200">“Paracetamol 500 mg”</span>
+              <i class="fa-solid fa-arrow-right text-cyan-600"></i>
+              <span class="bg-teal-600 text-white px-2 py-1 rounded font-bold">“PARACETAMOL_500MG”</span>
+            </div>
+            <span class="text-[10px] text-slate-500 block text-right mt-1">Matched in Central Inventory Database</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 border-t border-slate-200 pt-2">
+        Core Principle: AI models parse and match strings into formal database records; clinical authority remains with medical staff.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="13">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Artificial Intelligence Architecture (Part 2)</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">OCR and Stock Shortage Prediction</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">13 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+        <!-- Section 1: AI Model 3 (OCR) -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+          <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px] uppercase tracking-wider">AI Model 3</span>
+          <h3 class="text-base font-bold text-slate-900">OCR Model</h3>
+          <div class="text-xs text-slate-600 space-y-2">
+            <div>
+              <strong class="text-slate-800">Model Options:</strong>
+              <div class="grid grid-cols-2 gap-1.5 mt-1 text-slate-700">
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• PaddleOCR</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Tesseract OCR</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• Google Cloud Vision</span>
+                <span class="bg-slate-50 p-1.5 rounded border border-slate-200">• AWS Textract</span>
+              </div>
+            </div>
+            <div>
+              <strong class="text-slate-800">Purpose:</strong>
+              <p class="mt-1">Extract text, medicine names, quantities, dates, batch numbers, and expiry details from medicine stock documents.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: AI Model 4 (Stock Prediction) -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+          <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px] uppercase tracking-wider">AI Model 4</span>
+          <h3 class="text-base font-bold text-slate-900">Stock Prediction Model</h3>
+          <p class="text-xs text-slate-600">
+            Use <strong>XGBoost</strong> or <strong>Random Forest</strong> to estimate possible medicine shortages before they happen.
+          </p>
+          <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs">
+            <span class="font-bold text-slate-700 block text-[11px] mb-1">Input Feature Data:</span>
+            <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-600">
+              <span>• Current stock quantity</span>
+              <span>• Daily medicine usage</span>
+              <span>• Historical dispensing</span>
+              <span>• Number of patients</span>
+              <span>• Consumption trends</span>
+              <span>• Incoming stock info</span>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center gap-2">
+            <i class="fa-solid fa-bell text-amber-600"></i>
+            <span><strong>Example Alert:</strong> “Stock Alert: This medicine may require replenishment soon.”</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Critical Note -->
+      <div class="bg-cyan-900 text-white rounded-xl p-3.5 flex items-start gap-3 text-xs border border-cyan-700">
+        <i class="fa-solid fa-chart-line text-cyan-300 text-base mt-0.5"></i>
+        <div>
+          <strong class="text-cyan-200 uppercase tracking-wide block mb-0.5">Operational Boundary Note:</strong>
+          This provides an operational early-warning alert for hospital inventory logistics. It does not make clinical or medical decisions.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="14">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Patient Communication</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Automated SMS and WhatsApp Notifications</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">14 / 16</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto">
+        <!-- Notification Use Cases -->
+        <div class="md:col-span-6 bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+          <p class="text-xs md:text-sm text-slate-700">
+            Once the doctor confirms the prescription, the backend can send notifications to the patient mobile phone.
+          </p>
+          <div class="space-y-2 text-xs">
+            <div class="p-2 rounded bg-slate-50 border border-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-check text-teal-600"></i> <strong>Prescription confirmed:</strong> Consultation committed.
+            </div>
+            <div class="p-2 rounded bg-slate-50 border border-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-share text-cyan-600"></i> <strong>Prescription sent to pharmacy:</strong> Order placed in dispensary queue.
+            </div>
+            <div class="p-2 rounded bg-slate-50 border border-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-bag-shopping text-emerald-600"></i> <strong>Medicine ready for collection:</strong> Counter pickup call.
+            </div>
+            <div class="p-2 rounded bg-slate-50 border border-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-circle-exclamation text-amber-600"></i> <strong>Medicine unavailable:</strong> Clear guidance provided.
+            </div>
+            <div class="p-2 rounded bg-slate-50 border border-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-purple-600"></i> <strong>Follow-up or refill reminder:</strong> Scheduled clinic return alert.
+            </div>
+          </div>
+        </div>
+
+        <!-- Flow Diagram & Technology Options -->
+        <div class="md:col-span-6 space-y-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <i class="fa-solid fa-paper-plane text-teal-600"></i> Notification Flow Diagram
+            </div>
+            <div class="space-y-1.5 text-xs text-center">
+              <div class="p-2 rounded bg-slate-100 font-semibold">Prescription Confirmed</div>
+              <div class="text-teal-600 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+              <div class="p-2 rounded bg-cyan-50 border border-cyan-200 font-semibold text-cyan-900">Backend API</div>
+              <div class="text-teal-600 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+              <div class="p-2 rounded bg-teal-50 border border-teal-200 font-semibold text-teal-900">WhatsApp Business API or SMS Gateway</div>
+              <div class="text-teal-600 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+              <div class="p-2 rounded bg-slate-900 text-white font-bold">Patient Mobile Phone</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 rounded-xl p-3 text-xs text-slate-600 border border-slate-200">
+            <strong>Technology Options:</strong> WhatsApp Business API, Twilio WhatsApp API, Twilio SMS API, Fast2SMS, or regional telecom SMS gateway APIs.
+          </div>
+        </div>
+      </div>
+
+      <!-- Mandatory Note -->
+      <div class="bg-cyan-900 text-white rounded-xl p-3.5 flex items-start gap-3 text-xs border border-cyan-700">
+        <i class="fa-solid fa-comment-dots text-cyan-300 text-base mt-0.5"></i>
+        <div>
+          <strong class="text-cyan-200 uppercase tracking-wide block mb-0.5">Technology Distinction Note:</strong>
+          Messaging APIs send notifications. AI can optionally personalize message wording or translate medical advice into regional languages.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 15 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-[#0F2137] text-white flex-col justify-between p-8 md:p-12 relative" data-slide="15">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-400">Complete System Integration</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-white">System Architecture</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-800 text-xs font-mono font-bold text-slate-300">15 / 16</span>
+      </div>
+
+      <!-- Architecture Visual Diagram -->
+      <div class="my-auto grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <!-- Tier 1: Patient & Doctor -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 flex flex-col justify-between">
+          <div class="font-bold text-cyan-400 uppercase tracking-wider border-b border-slate-700 pb-2 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-user-doctor"></i> Patient & Clinical Tier
+          </div>
+          <div class="space-y-1.5">
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">Patient</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">QR Code or RFID/NFC Card</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">Patient ID Database</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">Doctor Dashboard</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">Digital Prescription Entry</div>
+          </div>
+        </div>
+
+        <!-- Tier 2: Backend & Sync -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 flex flex-col justify-between">
+          <div class="font-bold text-teal-400 uppercase tracking-wider border-b border-slate-700 pb-2 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-server"></i> API & Event Bus Tier
+          </div>
+          <div class="space-y-1.5">
+            <div class="p-2 rounded bg-cyan-950/60 border border-cyan-700 text-cyan-200 font-semibold">Prescription Structured Extraction (AI)</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-teal-950/60 border border-teal-700 text-teal-200 font-semibold">Backend API and WebSocket</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">Pharmacist Dashboard</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">Prescription Acceptance & Dispensing</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-700 font-semibold">Inventory Database</div>
+          </div>
+        </div>
+
+        <!-- Tier 3: OCR, Matching & Alerts -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 flex flex-col justify-between">
+          <div class="font-bold text-amber-400 uppercase tracking-wider border-b border-slate-700 pb-2 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-brain"></i> Inventory Vision & AI Analytics
+          </div>
+          <div class="space-y-1.5">
+            <div class="p-2 rounded bg-amber-950/60 border border-amber-700 text-amber-200 font-semibold">OCR Stock Document Processing</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-indigo-950/60 border border-indigo-700 text-indigo-200 font-semibold">Medicine Name Matching (Embeddings)</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-purple-950/60 border border-purple-700 text-purple-200 font-semibold">Stock Analytics & Prediction (ML)</div>
+            <div class="text-center text-teal-400 font-bold"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="p-2 rounded bg-emerald-950/60 border border-emerald-700 text-emerald-200 font-semibold">Low-Stock Alerts & Notifications</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connections Callout -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div><strong class="text-cyan-400">• Doctor Station:</strong> Direct REST/WS to backend</div>
+        <div><strong class="text-teal-400">• Pharmacist Station:</strong> WebSocket live updates</div>
+        <div><strong class="text-amber-400">• OCR Module:</strong> Updates inventory database</div>
+        <div><strong class="text-purple-400">• Notifications:</strong> Dispatches to patient mobile</div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 16 ==================== -->
+    <section class="slide-page w-full slide-aspect bg-slate-50 text-slate-800 flex-col justify-between p-8 md:p-12 relative" data-slide="16">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Specifications & Value Proposition</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Technology Stack and Project Value</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-200 text-xs font-mono font-bold text-slate-700">16 / 16</span>
+      </div>
+
+      <!-- Tech Stack Table -->
+      <div class="my-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-900 text-white font-bold text-[11px] uppercase tracking-wider">
+              <th class="py-2 px-3 border-r border-slate-800">Module</th>
+              <th class="py-2 px-3 border-r border-slate-800">Suggested Technology</th>
+              <th class="py-2 px-3">Purpose</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700 text-[11px]">
+            <tr class="hover:bg-slate-50">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Frontend</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">React.js or Flutter</td>
+              <td class="py-1 px-3 text-slate-500">Doctor, pharmacist, and admin dashboards</td>
+            </tr>
+            <tr class="bg-slate-50/60 hover:bg-slate-100/60">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Backend</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">Node.js, FastAPI, or Django</td>
+              <td class="py-1 px-3 text-slate-500">APIs and business logic</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Database</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">PostgreSQL or MySQL</td>
+              <td class="py-1 px-3 text-slate-500">Patient, prescription, and inventory data</td>
+            </tr>
+            <tr class="bg-slate-50/60 hover:bg-slate-100/60">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">QR / RFID / NFC</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">QR scanner, RFID/NFC reader, Web Bluetooth / Serial API</td>
+              <td class="py-1 px-3 text-slate-500">Patient identification</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Real-Time Sync</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">WebSockets or Firebase Realtime Database</td>
+              <td class="py-1 px-3 text-slate-500">Instant dashboard updates</td>
+            </tr>
+            <tr class="bg-slate-50/60 hover:bg-slate-100/60">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">OCR</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">PaddleOCR, Tesseract, Google Vision, or AWS Textract</td>
+              <td class="py-1 px-3 text-slate-500">Stock document extraction</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Prescription AI</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">LLM with structured output</td>
+              <td class="py-1 px-3 text-slate-500">Convert unstructured prescriptions into fields</td>
+            </tr>
+            <tr class="bg-slate-50/60 hover:bg-slate-100/60">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Medicine Matching AI</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">Sentence Transformer</td>
+              <td class="py-1 px-3 text-slate-500">Match medicine names with inventory records</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Prediction AI</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">XGBoost or Random Forest</td>
+              <td class="py-1 px-3 text-slate-500">Predict possible stock shortages</td>
+            </tr>
+            <tr class="bg-slate-50/60 hover:bg-slate-100/60">
+              <td class="py-1 px-3 font-bold text-cyan-800 border-r border-slate-100">Notifications</td>
+              <td class="py-1 px-3 font-medium border-r border-slate-100">WhatsApp Business API and SMS Gateway API</td>
+              <td class="py-1 px-3 text-slate-500">Patient updates</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Conclusion Quote -->
+      <div class="bg-slate-900 text-white rounded-xl p-4 shadow-md border-l-4 border-teal-500">
+        <p class="text-xs md:text-sm font-medium italic text-slate-200 leading-relaxed">
+          “An AI-enabled integrated healthcare platform that uses RFID/QR-based patient identification, digital prescription processing, real-time pharmacy synchronization, OCR-based inventory digitization, medicine matching, and predictive stock analytics to connect doctors, pharmacists, and patients through one system.”
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigation Bar at Bottom -->
+  <footer class="w-full max-w-7xl flex flex-wrap items-center justify-between mt-4 text-xs text-slate-400 no-print">
+    <div class="flex items-center gap-1.5">
+      <span class="inline-block w-2 h-2 rounded-full bg-teal-400"></span>
+      <span>Use Keyboard <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 text-[10px]">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 text-[10px]">→</kbd> or Spacebar to navigate</span>
+    </div>
+
+    <!-- Quick Jump Slide Buttons -->
+    <div class="flex items-center space-x-1 overflow-x-auto py-1">
+      <script>
+        for (let i = 1; i <= 16; i++) {
+          document.write(`<button onclick="goToSlide(${i})" id="thumb-btn-${i}" class="w-6 h-6 rounded flex items-center justify-center font-mono text-[10px] font-bold ${i === 1 ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${i}</button>`);
+        }
+      </script>
+    </div>
+  </footer>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 16;
+    const slides = document.querySelectorAll('.slide-page');
+    const slideNumEl = document.getElementById('currentSlideNum');
+
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        if (idx + 1 === currentSlide) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+      slideNumEl.textContent = currentSlide;
+
+      for (let i = 1; i <= totalSlides; i++) {
+        const btn = document.getElementById(`thumb-btn-${i}`);
+        if (btn) {
+          if (i === currentSlide) {
+            btn.className = 'w-6 h-6 rounded flex items-center justify-center font-mono text-[10px] font-bold bg-teal-600 text-white shadow';
+          } else {
+            btn.className = 'w-6 h-6 rounded flex items-center justify-center font-mono text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+          }
+        }
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function goToSlide(num) {
+      if (num >= 1 && num <= totalSlides) {
+        currentSlide = num;
+        updateSlide();
+      }
+    }
+
+    function toggleFullscreen() {
+      const elem = document.getElementById('presentationContainer');
+      if (!document.fullscreenElement) {
+        elem.requestFullscreen().catch(err => {
+          alert(`Error attempting to enable fullscreen: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === 'Home') {
+        goToSlide(1);
+      } else if (e.key === 'End') {
+        goToSlide(totalSlides);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
